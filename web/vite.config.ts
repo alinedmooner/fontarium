@@ -1,0 +1,38 @@
+import { playwright } from '@vitest/browser-playwright';
+import { fileRoutes } from 'filesystem-routing/vite';
+import { defineConfig } from 'vitest/config';
+import solid from '@solidjs/vite-plugin';
+
+/**
+ * Vite and Vitest configuration.
+ *
+ * Client mode: the Solid plugin generates the entry around `src/App.tsx`
+ * (wrapped by `src/Document.tsx`) and `vite build` prerenders a static shell
+ * that the Rust server serves later. Tests run in a real headless Chromium so
+ * browser font APIs (`FontFace`, `document.fonts`) behave as in production.
+ */
+export default defineConfig({
+  plugins: [
+    solid({ start: true, extensions: ['.jsx', '.tsx'], diagnostics: true }),
+    fileRoutes({ types: true }),
+  ],
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
+  test: {
+    globals: false,
+    setupFiles: ['./vitest-setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    browser: {
+      enabled: true,
+      provider: playwright(),
+      headless: true,
+      instances: [{ browser: 'chromium' }],
+    },
+  },
+  build: {
+    target: 'esnext',
+    assetsInlineLimit: 0,
+  },
+});
