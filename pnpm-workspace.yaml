@@ -10,6 +10,7 @@ minimumReleaseAgeExclude:
   - globals@17.15.0
   - playwright-core@1.65.2
   - playwright@1.65.2
+  - lucide@1.85.0
 
 allowBuilds:
   lefthook: true
