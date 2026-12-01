@@ -8,6 +8,11 @@ async function fixture(url: string): Promise<ArrayBuffer> {
   return (await fetch(url)).arrayBuffer();
 }
 
+/** Faces registered under a family, whether or not the browser quotes it. */
+function registered(family: string): FontFace[] {
+  return [...document.fonts].filter((face) => face.family.replaceAll('"', '') === family);
+}
+
 describe('createBrowserFontLoader', () => {
   test('registers the font with the document under the given family', async () => {
     const loader = createBrowserFontLoader();
@@ -22,8 +27,7 @@ describe('createBrowserFontLoader', () => {
     const face = await loader.load('fx-test-range', await fixture(quicksandUrl), {
       weight: '300 700',
     });
-    const registered = [...document.fonts].find((f) => f.family === '"fx-test-range"');
-    expect(registered?.weight).toBe('300 700');
+    expect(registered('fx-test-range')[0]?.weight).toBe('300 700');
     face.release();
   });
 
@@ -31,7 +35,7 @@ describe('createBrowserFontLoader', () => {
     const loader = createBrowserFontLoader();
     const face = await loader.load('fx-test-release', await fixture(quicksandUrl));
     face.release();
-    expect([...document.fonts].some((f) => f.family === '"fx-test-release"')).toBe(false);
+    expect(registered('fx-test-release')).toHaveLength(0);
   });
 
   test('rejects bytes the browser cannot use as a font', async () => {

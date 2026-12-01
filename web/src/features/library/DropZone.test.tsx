@@ -28,14 +28,19 @@ describe('<DropZone />', () => {
     const { getByTestId } = render(() => <DropZone onFiles={onFiles} />);
     const zone = getByTestId('drop-zone');
     const dropped = file('b.otf', 'B');
-    const dataTransfer = new DataTransfer();
-    dataTransfer.items.add(dropped);
+    // Real drag events with a real DataTransfer: Testing Library would copy it
+    // into an empty one.
+    const drag = (type: string, files: File[]) => {
+      const dataTransfer = new DataTransfer();
+      for (const item of files) dataTransfer.items.add(item);
+      zone.dispatchEvent(new DragEvent(type, { dataTransfer, bubbles: true, cancelable: true }));
+    };
 
-    fireEvent.dragEnter(zone, { dataTransfer });
+    drag('dragenter', [dropped]);
     flush();
     expect(zone).toHaveClass('is-dragging');
 
-    fireEvent.drop(zone, { dataTransfer });
+    drag('drop', [dropped]);
     flush();
     expect(zone).not.toHaveClass('is-dragging');
     expect(onFiles).toHaveBeenCalledWith([dropped]);

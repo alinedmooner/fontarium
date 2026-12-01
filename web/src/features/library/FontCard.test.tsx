@@ -11,7 +11,7 @@ const entry = (info = fontInfo()) =>
 describe('<FontCard />', () => {
   test('sets a specimen in the font itself', () => {
     const { getByTestId } = render(() => <FontCard font={entry()} onRemove={vi.fn()} />);
-    expect(getByTestId('specimen').style.fontFamily).toBe('"fx-abcdef123456"');
+    expect(getByTestId('specimen').style.fontFamily.replaceAll('"', '')).toBe('fx-abcdef123456');
   });
 
   test('names the font and summarises the file', () => {
