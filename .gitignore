@@ -4,7 +4,7 @@ node_modules/
 # Build output
 dist/
 target/
-web/src/wasm/pkg/
+web/src/platform/font-meta/wasm/
 
 # Tests
 coverage/

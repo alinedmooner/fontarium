@@ -8,6 +8,7 @@ use serde::Serialize;
 /// The usage permission encoded in bits 0–3 of `fsType`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub enum EmbeddingPermission {
     /// `0`: may be embedded and installed.
     Installable,
@@ -22,6 +23,7 @@ pub enum EmbeddingPermission {
 /// Decoded `fsType`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct Embedding {
     /// The raw `fsType` value (0 when the font has no `OS/2` table).
     pub fs_type: u16,

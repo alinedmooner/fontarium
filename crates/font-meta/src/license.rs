@@ -8,6 +8,7 @@ use serde::Serialize;
 /// advice, and a font without a recognised free licence stays private.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub enum LicenseKind {
     /// SIL Open Font License.
     Ofl,
@@ -32,6 +33,7 @@ impl LicenseKind {
 
 /// Licence description and URL as declared by the font, with the detected kind.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct License {
     /// `name` ID 13.
     pub description: Option<String>,

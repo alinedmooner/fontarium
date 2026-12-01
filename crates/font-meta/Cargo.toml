@@ -12,6 +12,11 @@ skrifa.workspace = true
 wuff.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+ts-rs = { workspace = true, optional = true }
+
+[features]
+# Exports TypeScript declarations of the public types on `cargo test --features ts`.
+ts = ["dep:ts-rs"]
 
 [dev-dependencies]
 serde_json.workspace = true

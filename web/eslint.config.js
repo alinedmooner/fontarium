@@ -13,7 +13,15 @@ import tseslint from 'typescript-eslint';
  * - eslint-plugin-jsdoc: every exported declaration needs a JSDoc block.
  */
 export default defineConfig(
-  { ignores: ['dist/**', 'src/wasm/pkg/**', 'src/design-system/**', 'file-routes.d.ts'] },
+  {
+    ignores: [
+      'dist/**',
+      'src/platform/font-meta/wasm/**',
+      'src/platform/font-meta/generated/**',
+      'src/design-system/**',
+      'file-routes.d.ts',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {

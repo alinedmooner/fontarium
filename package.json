@@ -9,8 +9,12 @@
   "scripts": {
     "dev": "pnpm --filter @fontarium/web dev",
     "build": "pnpm --filter @fontarium/web build",
+    "build:wasm": "cargo build -p font-meta-wasm --target wasm32-unknown-unknown --profile wasm && wasm-bindgen target/wasm32-unknown-unknown/wasm/font_meta_wasm.wasm --target web --out-dir web/src/platform/font-meta/wasm",
+    "gen:types": "cargo test -p font-meta --features ts --quiet",
     "test": "pnpm --filter @fontarium/web test",
+    "test:rust": "cargo test --workspace",
     "lint": "pnpm --filter @fontarium/web lint",
+    "lint:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings",
     "typecheck": "pnpm --filter @fontarium/web typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

@@ -37,6 +37,7 @@ pub const MAX_FONT_BYTES: usize = 20 * 1024 * 1024;
 
 /// A variation axis from `fvar`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct Axis {
     /// Four-letter tag, e.g. `wght`.
     pub tag: String,
@@ -54,6 +55,7 @@ pub struct Axis {
 
 /// A named instance from `fvar`, such as "Bold".
 #[derive(Debug, Clone, PartialEq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct NamedInstance {
     /// Subfamily name, e.g. `Bold`.
     pub name: String,
@@ -64,6 +66,7 @@ pub struct NamedInstance {
 /// Everything Fontarium shows about a font.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct FontInfo {
     /// The container the file arrived in.
     pub format: FontFormat,

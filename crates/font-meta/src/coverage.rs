@@ -4,6 +4,7 @@ use serde::Serialize;
 
 /// How many characters of one Unicode block the font maps.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct BlockCoverage {
     /// Unicode block name, e.g. `Basic Latin`.
     pub name: &'static str,
@@ -16,6 +17,7 @@ pub struct BlockCoverage {
 
 /// Character coverage of a font.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub struct Coverage {
     /// Number of Unicode code points mapped by `cmap`.
     pub codepoints: u32,

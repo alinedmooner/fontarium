@@ -8,6 +8,7 @@ use crate::FontError;
 
 /// The container a font file arrived in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub enum FontFormat {
     /// TrueType outlines in an sfnt (`.ttf`).
     #[serde(rename = "ttf")]
