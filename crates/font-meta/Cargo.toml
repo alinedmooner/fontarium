@@ -1,0 +1,20 @@
+[package]
+name = "font-meta"
+version = "0.1.0"
+description = "Reads font metadata: names, licence, embedding permissions, variable axes, named instances, OpenType features and character coverage."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+read-fonts.workspace = true
+skrifa.workspace = true
+wuff.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
