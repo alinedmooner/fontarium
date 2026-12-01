@@ -9,16 +9,16 @@ describe('<Loader />', () => {
     expect(getByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 
-  test('draws the three dots of the mark from bottom-left to top-right', () => {
+  test('lights the three parts of the Fontarium mark in sequence, left to right', () => {
     const { container } = render(() => <Loader label="Reading font" />);
-    const dots = [...container.querySelectorAll('circle')].map((c) => [
-      c.getAttribute('cx'),
-      c.getAttribute('cy'),
-    ]);
-    expect(dots).toEqual([
-      ['1', '3'],
-      ['2', '2'],
-      ['3', '1'],
-    ]);
+    const parts = [...container.querySelectorAll<SVGElement>('.al-loader__dot')];
+    expect(parts.map((part) => part.dataset.part)).toEqual(['bar', 'stem', 'dot']);
+    expect(parts.map((part) => part.style.animationDelay)).toEqual(['0s', '0.15s', '0.3s']);
+  });
+
+  test('never draws the Alined Labs mark', () => {
+    const { container } = render(() => <Loader />);
+    const circles = container.querySelectorAll('circle');
+    expect(circles).toHaveLength(1);
   });
 });

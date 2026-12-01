@@ -34,7 +34,9 @@ describe('<AppShell />', () => {
 
   test('links home with the product name', () => {
     const { getByRole } = renderShell();
-    expect(getByRole('link', { name: 'Fontarium home' })).toHaveAttribute('href', '/');
+    const home = getByRole('link', { name: 'Fontarium home' });
+    expect(home).toHaveAttribute('href', '/');
+    expect(home.querySelector('svg [data-part="dot"]')).not.toBeNull();
   });
 
   test('lists the primary navigation and marks the current page', () => {
