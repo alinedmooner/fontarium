@@ -31,7 +31,7 @@ export default defineConfig(
   },
   jsdoc.configs['flat/recommended-typescript-error'],
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'scripts/**/*.ts'],
     ignores: ['src/**/*.test.{ts,tsx}'],
     rules: {
       'jsdoc/require-jsdoc': [
@@ -56,6 +56,8 @@ export default defineConfig(
     files: ['src/**/*.test.{ts,tsx}'],
     rules: {
       'jsdoc/require-jsdoc': 'off',
+      'jsdoc/require-param': 'off',
+      'jsdoc/require-returns': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
       // Testing Library queries are safe to destructure from render().
       '@typescript-eslint/unbound-method': 'off',

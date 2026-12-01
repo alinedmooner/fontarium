@@ -18,7 +18,7 @@ Every pull request follows red, green, refactor, and its commits show it:
 2. `feat(scope): …` or `fix(scope): …`: the smallest change that makes them pass.
 3. `refactor(scope): …`: optional clean-up with the tests still green.
 
-Do not write production code without a failing test that requires it. Tests describe behaviour, not implementation details.
+Do not write production code without a failing test that requires it. A red commit imports code that does not exist yet, so it cannot pass type-aware lint: commit it with `LEFTHOOK_EXCLUDE=eslint git commit …`. Every other hook still runs, and CI checks the pull request head. Tests describe behaviour, not implementation details.
 
 - Web: Vitest in browser mode (real Chromium, so `FontFace` and `document.fonts` are real) with `@solidjs/testing-library`. End-to-end flows with Playwright.
 - Rust: `cargo test`, with small OFL-licensed font fixtures under `crates/*/tests/fixtures/`.
@@ -64,6 +64,7 @@ The UI uses the Alined Labs design system, vendored in `web/src/design-system/`.
 - Black and white, no accent colour, no gradients. Structure with 1px hairlines; shadows only on floating layers.
 - Onest for text, JetBrains Mono for eyebrows, indices and data.
 - Motion: no bounce, reveals travel the diagonal from bottom-left, honour `prefers-reduced-motion`.
+- Brand: Fontarium has its own mark (a geometric f with a dot), defined once in `web/src/brand/mark.ts` and used by `BrandMark`, `Wordmark`, the `Loader` and the favicons. Never use the Alined Labs mark, lockup or favicons. After changing the mark, run `pnpm --filter @fontarium/web brand:favicons`.
 - Icons: Lucide at 1.5px stroke. No emoji.
 - Copy: English, sentence case, full stops, no exclamation marks, no superlatives. The middle dot (·) separates metadata.
 - Accessibility: visible focus, targets of at least 24px, labels on every input, contrast of at least 4.5:1 in both themes.

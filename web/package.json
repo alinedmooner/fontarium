@@ -10,12 +10,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "brand:favicons": "node scripts/favicons.ts"
   },
   "dependencies": {
     "@solidjs/meta": "2.0.0",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.4",
+    "lucide": "1.85.0",
     "solid-js": "2.0.4"
   },
   "devDependencies": {
