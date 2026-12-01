@@ -18,7 +18,7 @@ Every pull request follows red, green, refactor, and its commits show it:
 2. `feat(scope): …` or `fix(scope): …`: the smallest change that makes them pass.
 3. `refactor(scope): …`: optional clean-up with the tests still green.
 
-Do not write production code without a failing test that requires it. Tests describe behaviour, not implementation details.
+Do not write production code without a failing test that requires it. A red commit imports code that does not exist yet, so it cannot pass type-aware lint: commit it with `LEFTHOOK_EXCLUDE=eslint git commit …`. Every other hook still runs, and CI checks the pull request head. Tests describe behaviour, not implementation details.
 
 - Web: Vitest in browser mode (real Chromium, so `FontFace` and `document.fonts` are real) with `@solidjs/testing-library`. End-to-end flows with Playwright.
 - Rust: `cargo test`, with small OFL-licensed font fixtures under `crates/*/tests/fixtures/`.
