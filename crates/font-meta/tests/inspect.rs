@@ -36,7 +36,10 @@ fn reads_a_static_truetype_font() {
     assert!(!info.is_variable);
     assert!(info.axes.is_empty());
     assert!(info.instances.is_empty());
-    assert_eq!(info.features, ["frac", "kern", "liga", "locl", "mark", "mkmk"]);
+    assert_eq!(
+        info.features,
+        ["frac", "kern", "liga", "locl", "mark", "mkmk"]
+    );
 }
 
 #[test]
@@ -44,7 +47,10 @@ fn reports_licence_and_embedding_permissions() {
     let info = inspect(&fixture("quicksand-regular.ttf")).unwrap();
 
     assert_eq!(info.license.description, None);
-    assert_eq!(info.license.url.as_deref(), Some("http://scripts.sil.org/OFL"));
+    assert_eq!(
+        info.license.url.as_deref(),
+        Some("http://scripts.sil.org/OFL")
+    );
     assert_eq!(info.license.kind, LicenseKind::Ofl);
     assert_eq!(info.embedding.fs_type, 0);
     assert_eq!(info.embedding.permission, EmbeddingPermission::Installable);
@@ -104,7 +110,10 @@ fn reads_a_variable_cff2_font_with_axes_and_named_instances() {
     let weight = &info.axes[0];
     assert_eq!(weight.tag, "wght");
     assert_eq!(weight.name.as_deref(), Some("Weight"));
-    assert_eq!((weight.min, weight.default, weight.max), (100.0, 400.0, 800.0));
+    assert_eq!(
+        (weight.min, weight.default, weight.max),
+        (100.0, 400.0, 800.0)
+    );
     assert!(!weight.hidden);
 
     let names: Vec<_> = info.instances.iter().map(|i| i.name.as_str()).collect();
