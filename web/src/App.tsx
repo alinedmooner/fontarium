@@ -9,6 +9,7 @@ import './app/app.css';
 import { AppShell } from './app/AppShell';
 import { NAV_LINKS } from './app/navigation';
 import { createThemeController } from './app/theme';
+import { FontLibraryProvider } from './features/library/context';
 import { Router } from './router';
 import { Loader } from './ui/Loader';
 
@@ -29,7 +30,7 @@ function Shell(props: { children?: Element }) {
       theme={theme.theme()}
       onToggleTheme={theme.toggle}
     >
-      {props.children}
+      <FontLibraryProvider>{props.children}</FontLibraryProvider>
     </AppShell>
   );
 }
