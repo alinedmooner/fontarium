@@ -19,6 +19,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // Tests read the font fixtures shared with the Rust crates.
+    fs: { allow: ['..'] },
   },
   test: {
     globals: false,

@@ -21,13 +21,20 @@ Status: proof of concept, in development. Not deployed.
 
 Requirements: Node 24+, pnpm 12+, Rust stable.
 
+Install `wasm-bindgen-cli` once, at the version pinned in `Cargo.toml`:
+`cargo install wasm-bindgen-cli --version 0.2.130 --locked`.
+
 ```sh
 pnpm install
-pnpm dev        # web app on http://localhost:3000
+pnpm build:wasm # compile font-meta to WebAssembly (needed before dev, tests and builds)
+pnpm dev        # web app on http://localhost:5173
 pnpm test       # unit and component tests in a real Chromium
 pnpm lint
 pnpm typecheck
 pnpm build
+pnpm test:rust  # Rust tests
+pnpm lint:rust  # rustfmt and clippy
+pnpm gen:types  # regenerate TypeScript types from the Rust structs
 ```
 
 Contribution rules are in [AGENTS.md](AGENTS.md).

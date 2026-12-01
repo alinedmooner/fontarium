@@ -3,6 +3,7 @@ dist/
 target/
 coverage/
 web/src/design-system/
-web/src/wasm/pkg/
+web/src/platform/font-meta/wasm/
+web/src/platform/font-meta/generated/
 web/file-routes.d.ts
 crates/**/tests/fixtures/
