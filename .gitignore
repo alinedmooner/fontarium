@@ -11,6 +11,7 @@ coverage/
 playwright-report/
 test-results/
 web/__screenshots__/
+.vitest/
 
 # Local data and secrets
 .env
