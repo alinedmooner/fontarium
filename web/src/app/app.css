@@ -72,6 +72,28 @@ html {
   padding-block: var(--space-16) var(--space-24);
 }
 
+.page-intro {
+  max-width: var(--container-narrow);
+}
+
+.page-intro__title {
+  margin: var(--space-2) 0 var(--space-4);
+  font: var(--type-h1);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+.page-intro__lead {
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-lead);
+  text-wrap: pretty;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
 @media (max-width: 640px) {
   .app-bar__inner {
     gap: var(--space-4);
@@ -79,5 +101,13 @@ html {
 
   .page {
     padding-block: var(--space-10) var(--space-16);
+  }
+
+  .page-intro__title {
+    font: var(--type-h3);
+  }
+
+  .page-intro__lead {
+    font: var(--type-body-lg);
   }
 }
