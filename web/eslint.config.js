@@ -57,6 +57,8 @@ export default defineConfig(
     rules: {
       'jsdoc/require-jsdoc': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
+      // Testing Library queries are safe to destructure from render().
+      '@typescript-eslint/unbound-method': 'off',
     },
   },
 );
