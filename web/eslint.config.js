@@ -31,7 +31,7 @@ export default defineConfig(
   },
   jsdoc.configs['flat/recommended-typescript-error'],
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'scripts/**/*.ts'],
     ignores: ['src/**/*.test.{ts,tsx}'],
     rules: {
       'jsdoc/require-jsdoc': [

@@ -12,6 +12,7 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
 
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -19,7 +20,7 @@
     "noFallthroughCasesInSwitch": true,
     "exactOptionalPropertyTypes": false,
     "skipLibCheck": true,
-    "types": ["vite/client", "@vitest/browser-playwright"]
+    "types": ["vite/client", "@vitest/browser-playwright", "node"]
   },
-  "include": ["src", "file-routes.d.ts", "vite.config.ts", "vitest-setup.ts"]
+  "include": ["src", "scripts", "file-routes.d.ts", "vite.config.ts", "vitest-setup.ts"]
 }

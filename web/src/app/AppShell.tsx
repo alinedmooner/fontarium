@@ -2,8 +2,8 @@ import { Moon, Sun } from 'lucide';
 import type { Element } from 'solid-js';
 import { For } from 'solid-js';
 
+import { Wordmark } from '../brand/BrandMark';
 import { IconButton } from '../ui/Button';
-import { LogoMark } from '../ui/LogoMark';
 import type { Theme } from './theme';
 
 /** One entry of the primary navigation. */
@@ -46,8 +46,7 @@ export function AppShell(props: AppShellProps) {
         </a>
         <div class="al-container app-bar__inner">
           <a class="app-brand" href="/" aria-label="Fontarium home">
-            <LogoMark size={24} />
-            <span class="app-brand__name">Fontarium</span>
+            <Wordmark size={24} />
           </a>
           <nav class="app-bar__nav" aria-label="Primary">
             <For each={props.links}>

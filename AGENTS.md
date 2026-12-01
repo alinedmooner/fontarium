@@ -64,6 +64,7 @@ The UI uses the Alined Labs design system, vendored in `web/src/design-system/`.
 - Black and white, no accent colour, no gradients. Structure with 1px hairlines; shadows only on floating layers.
 - Onest for text, JetBrains Mono for eyebrows, indices and data.
 - Motion: no bounce, reveals travel the diagonal from bottom-left, honour `prefers-reduced-motion`.
+- Brand: Fontarium has its own mark (a geometric f with a dot), defined once in `web/src/brand/mark.ts` and used by `BrandMark`, `Wordmark`, the `Loader` and the favicons. Never use the Alined Labs mark, lockup or favicons. After changing the mark, run `pnpm --filter @fontarium/web brand:favicons`.
 - Icons: Lucide at 1.5px stroke. No emoji.
 - Copy: English, sentence case, full stops, no exclamation marks, no superlatives. The middle dot (·) separates metadata.
 - Accessibility: visible focus, targets of at least 24px, labels on every input, contrast of at least 4.5:1 in both themes.

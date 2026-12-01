@@ -1,5 +1,7 @@
 import { For } from 'solid-js';
 
+import { MARK_PARTS, MARK_VIEWBOX } from '../brand/mark';
+import { MarkPartShape } from '../brand/MarkPart';
 import { cx } from './cx';
 
 /** Props for {@link Loader}. */
@@ -12,18 +14,14 @@ export interface LoaderProps {
   class?: string;
 }
 
-/** Delay between dots: the sequence runs bottom-left to top-right. */
-const DOTS = [
-  { cx: 1, cy: 3, delay: '0s' },
-  { cx: 2, cy: 2, delay: '.15s' },
-  { cx: 3, cy: 1, delay: '.3s' },
-] as const;
+/** Delay between parts, in seconds: the sequence runs left to right. */
+const STEP_SECONDS = 0.15;
 
 /**
- * The only loading indicator in the design system: the mark, animated.
- *
- * Its three dots light in sequence along the diagonal; with reduced motion the
- * stylesheet turns the sequence into a slow pulse.
+ * The only loading indicator: the Fontarium mark, animated. Its three parts
+ * light in sequence using the design system's loader animation
+ * (`.al-loader__dot`); with reduced motion the stylesheet turns the sequence
+ * into a slow pulse.
  *
  * @param props - See {@link LoaderProps}.
  */
@@ -35,17 +33,15 @@ export function Loader(props: LoaderProps) {
       aria-label={props.label ?? 'Loading'}
       width={props.size ?? 16}
       height={props.size ?? 16}
-      viewBox="0 0 4 4"
+      viewBox={MARK_VIEWBOX}
+      fill="currentColor"
     >
-      <For each={DOTS}>
-        {(dot) => (
-          <circle
+      <For each={MARK_PARTS}>
+        {(part, index) => (
+          <MarkPartShape
+            part={part}
             class="al-loader__dot"
-            cx={dot.cx}
-            cy={dot.cy}
-            r=".5"
-            fill="currentColor"
-            style={{ 'animation-delay': dot.delay }}
+            style={{ 'animation-delay': `${String(index() * STEP_SECONDS)}s` }}
           />
         )}
       </For>

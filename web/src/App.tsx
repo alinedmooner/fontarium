@@ -4,6 +4,7 @@ import type { Element } from 'solid-js';
 import { Loading } from 'solid-js';
 
 import './design-system/alined-labs.css';
+import './brand/brand.css';
 import './app/app.css';
 import { AppShell } from './app/AppShell';
 import { NAV_LINKS } from './app/navigation';
