@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+dist/
+target/
+coverage/
+web/src/design-system/
+web/src/wasm/pkg/
+web/file-routes.d.ts
+crates/**/tests/fixtures/

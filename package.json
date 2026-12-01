@@ -1,0 +1,25 @@
+{
+  "name": "fontarium",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @fontarium/web dev",
+    "build": "pnpm --filter @fontarium/web build",
+    "test": "pnpm --filter @fontarium/web test",
+    "lint": "pnpm --filter @fontarium/web lint",
+    "typecheck": "pnpm --filter @fontarium/web typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "lefthook": "2.2.4",
+    "prettier": "3.10.1"
+  }
+}

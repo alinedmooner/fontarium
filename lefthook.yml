@@ -1,0 +1,16 @@
+# Git hooks. Installed by `pnpm install` (the root `prepare` script).
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      glob: '*.{ts,tsx,js,mjs,json,css,md,yml,yaml}'
+      run: pnpm exec prettier --check {staged_files}
+    eslint:
+      root: web/
+      glob: '*.{ts,tsx}'
+      run: pnpm exec eslint --no-warn-ignored {staged_files}

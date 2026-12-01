@@ -29,22 +29,22 @@ Everything exported carries a doc comment in the JavaDoc family. Lint fails with
 
 - TypeScript: JSDoc (`/** … */`) with a summary sentence, `@param`, `@returns` and `@example` where it helps. Do not repeat TypeScript types inside JSDoc.
 - Rust: rustdoc (`///` and `//!`). Crates set `#![deny(missing_docs)]`.
-- Comments explain *why*. The code already says *what*.
+- Comments explain _why_. The code already says _what_.
 
 ## Design patterns
 
 Pick the simplest pattern that fits the feature, following [patterns.dev](https://www.patterns.dev) for the web side.
 
-| Where | Pattern |
-|---|---|
-| `web/src/platform/` | Adapter: ports (`FontLoader`, `FontParser`, `WorkspaceStore`, `ApiClient`) with a real implementation and an in-memory fake for tests |
-| `web/src/features/*` | Provider pattern + primitives (Solid's equivalent of hooks): `createFontLibrary()`, `createAxisState()` |
-| `web/src/features/*` | Container/presentational: views receive values; state lives in primitives |
-| `web/src/ui/` | Compound components: `Tabs`, `Dialog` |
-| `web/src/features/scenarios` | Strategy + registry: each preview scenario is a pluggable entry |
-| Routes, WebAssembly, heavy exports | Dynamic import and import on interaction |
-| Rust pipeline | Typestate: `Unverified → Sanitized → Converted` |
-| Rust server | Repository for data access; Strategy traits for `BlobStore`, `OAuthProvider`, `LicensePolicy`; newtypes for ids and hashes |
+| Where                              | Pattern                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/src/platform/`                | Adapter: ports (`FontLoader`, `FontParser`, `WorkspaceStore`, `ApiClient`) with a real implementation and an in-memory fake for tests |
+| `web/src/features/*`               | Provider pattern + primitives (Solid's equivalent of hooks): `createFontLibrary()`, `createAxisState()`                               |
+| `web/src/features/*`               | Container/presentational: views receive values; state lives in primitives                                                             |
+| `web/src/ui/`                      | Compound components: `Tabs`, `Dialog`                                                                                                 |
+| `web/src/features/scenarios`       | Strategy + registry: each preview scenario is a pluggable entry                                                                       |
+| Routes, WebAssembly, heavy exports | Dynamic import and import on interaction                                                                                              |
+| Rust pipeline                      | Typestate: `Unverified → Sanitized → Converted`                                                                                       |
+| Rust server                        | Repository for data access; Strategy traits for `BlobStore`, `OAuthProvider`, `LicensePolicy`; newtypes for ids and hashes            |
 
 ## Solid 2
 
