@@ -14,7 +14,7 @@ export const route = {
  */
 export default function NotFound() {
   return (
-    <main id="main">
+    <main id="main" tabindex="-1" class="al-container page">
       <Title>Not found · Fontarium</Title>
       <h1>Page not found.</h1>
       <p>

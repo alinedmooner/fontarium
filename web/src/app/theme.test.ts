@@ -51,14 +51,16 @@ describe('createThemeController', () => {
 
   test('toggles, persists the choice and updates the document root', () => {
     const { env, values, root } = fakeEnvironment('light');
-    createRoot((dispose) => {
-      const theme = createThemeController(env);
-      theme.toggle();
-      flush();
-      expect(theme.theme()).toBe('dark');
-      expect(values.get(THEME_STORAGE_KEY)).toBe('dark');
-      expect(root.dataset.theme).toBe('dark');
-      dispose();
-    });
+    const { theme, dispose } = createRoot((dispose) => ({
+      theme: createThemeController(env),
+      dispose,
+    }));
+    // Toggle from outside the owner, as an event handler would.
+    theme.toggle();
+    flush();
+    expect(theme.theme()).toBe('dark');
+    expect(values.get(THEME_STORAGE_KEY)).toBe('dark');
+    expect(root.dataset.theme).toBe('dark');
+    dispose();
   });
 });

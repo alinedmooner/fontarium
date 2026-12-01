@@ -12,7 +12,7 @@ describe('<LogoMark />', () => {
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     const circles = [...svg.querySelectorAll('circle')];
     expect(circles.map((c) => c.getAttribute('r'))).toEqual(['0.5', '0.5', '0.5']);
-    expect(circles.map((c) => `${c.getAttribute('cx')},${c.getAttribute('cy')}`)).toEqual([
+    expect(circles.map((c) => [c.getAttribute('cx'), c.getAttribute('cy')].join(','))).toEqual([
       '1,3',
       '2,2',
       '3,1',
