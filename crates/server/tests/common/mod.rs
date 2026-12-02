@@ -34,11 +34,28 @@ pub async fn spawn() -> TestApp {
     };
     let pool = db::connect(&config.database_path()).await.unwrap();
     let state = AppState::new(pool, config);
-    let server = TestServer::new(app(state.clone()));
+    let server = visitor(&state);
     TestApp {
         server,
         state,
         data,
         web,
     }
+}
+
+/// A browser of its own: a test server over the same state that keeps its
+/// own cookies, so it is a different anonymous owner.
+pub fn visitor(state: &AppState) -> TestServer {
+    TestServer::builder()
+        .save_cookies()
+        .build(app(state.clone()))
+}
+
+/// Reads a fixture shared with the font-meta crate.
+pub fn fixture(name: &str) -> Vec<u8> {
+    let path = format!(
+        "{}/../font-meta/tests/fixtures/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    std::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"))
 }

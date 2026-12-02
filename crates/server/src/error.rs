@@ -57,6 +57,24 @@ impl ApiError {
     }
 }
 
+impl From<font_pipeline::PipelineError> for ApiError {
+    fn from(error: font_pipeline::PipelineError) -> Self {
+        match error {
+            font_pipeline::PipelineError::TooLarge { .. } => Self::TooLarge(error.to_string()),
+            _ => Self::Unprocessable {
+                code: error.code(),
+                message: error.to_string(),
+            },
+        }
+    }
+}
+
+impl From<std::io::Error> for ApiError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Internal(error.into())
+    }
+}
+
 impl From<sqlx::Error> for ApiError {
     fn from(error: sqlx::Error) -> Self {
         Self::Internal(error.into())

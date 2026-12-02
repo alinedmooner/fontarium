@@ -77,6 +77,10 @@ pub trait BlobStore: Send + Sync {
         hash: &'a ContentHash,
         kind: BlobKind,
     ) -> BoxFuture<'a, io::Result<bool>>;
+
+    /// Deletes a file. Missing files are not an error.
+    fn delete<'a>(&'a self, hash: &'a ContentHash, kind: BlobKind)
+    -> BoxFuture<'a, io::Result<()>>;
 }
 
 /// [`BlobStore`] on the local disk: `<root>/<first two hex digits>/<hash>.<ext>`.
@@ -143,5 +147,18 @@ impl BlobStore for DiskBlobStore {
         kind: BlobKind,
     ) -> BoxFuture<'a, io::Result<bool>> {
         Box::pin(async move { tokio::fs::try_exists(self.path(hash, kind)).await })
+    }
+
+    fn delete<'a>(
+        &'a self,
+        hash: &'a ContentHash,
+        kind: BlobKind,
+    ) -> BoxFuture<'a, io::Result<()>> {
+        Box::pin(async move {
+            match tokio::fs::remove_file(self.path(hash, kind)).await {
+                Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+                _ => Ok(()),
+            }
+        })
     }
 }

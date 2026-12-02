@@ -1,17 +1,39 @@
 //! HTTP routes.
 
+mod files;
+mod fonts;
 mod health;
 mod web;
 
 use axum::Router;
+use axum::extract::DefaultBodyLimit;
+use axum::routing::get;
 
 use crate::{ApiError, AppState};
 
+pub use fonts::FontResource;
 pub use web::web_app;
+
+/// Request body limit for uploads: the font limit plus multipart overhead.
+const UPLOAD_BODY_LIMIT: usize = font_pipeline::MAX_UPLOAD_BYTES + 64 * 1024;
 
 /// The `/api` router. Unknown API paths answer with a JSON 404, never the web app.
 pub fn api() -> Router<AppState> {
     Router::new()
-        .route("/health", axum::routing::get(health::health))
+        .route("/health", get(health::health))
+        .route(
+            "/fonts",
+            get(fonts::list)
+                .post(fonts::upload)
+                .layer(DefaultBodyLimit::max(UPLOAD_BODY_LIMIT)),
+        )
+        .route("/fonts/{id}", get(fonts::get).delete(fonts::delete))
+        .fallback(|| async { ApiError::NotFound })
+}
+
+/// The `/files` router: stored WOFF2 files by hash.
+pub fn files() -> Router<AppState> {
+    Router::new()
+        .route("/{name}", get(files::woff2))
         .fallback(|| async { ApiError::NotFound })
 }
