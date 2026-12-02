@@ -67,7 +67,10 @@ async fn anyone_with_the_link_can_open_it_without_seeing_the_owner() {
     assert_eq!(body["text"]["headline"], "Hello.");
     assert_eq!(body["fonts"][0]["role"], "heading");
     assert_eq!(body["fonts"][0]["family"], "Cantarell");
-    assert_eq!(body["fonts"][0]["woff2Url"], format!("/files/{CANTARELL}.woff2"));
+    assert_eq!(
+        body["fonts"][0]["woff2Url"],
+        format!("/files/{CANTARELL}.woff2")
+    );
     assert_eq!(body["fonts"][0]["variation"], "'wght' 700");
     assert_eq!(body["fonts"][1]["features"], "'ss01' 1");
     let text = body.to_string();
@@ -128,7 +131,10 @@ async fn shares_comparisons() {
     let created: Value = app.server.post("/api/shares").json(&share).await.json();
     let body: Value = app
         .server
-        .get(&format!("/api/shares/{}", created["slug"].as_str().unwrap()))
+        .get(&format!(
+            "/api/shares/{}",
+            created["slug"].as_str().unwrap()
+        ))
         .await
         .json();
     assert_eq!(body["fonts"].as_array().unwrap().len(), 2);
@@ -148,5 +154,8 @@ async fn owners_can_download_their_woff2() {
     );
     assert_eq!(&response.as_bytes()[..4], b"wOF2");
 
-    common::visitor(&app.state).get(&path).await.assert_status_not_found();
+    common::visitor(&app.state)
+        .get(&path)
+        .await
+        .assert_status_not_found();
 }
