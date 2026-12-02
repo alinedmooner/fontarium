@@ -5,12 +5,15 @@ import { describe, expect, test } from 'vitest';
 
 import { FontLibraryContext } from '../features/library/context';
 import { fakeHash, fakeLoader, fakeParser, file } from '../features/library/fakes';
-import { createFontLibrary } from '../features/library/library';
+import { createFontEntry } from '../features/library/font-entry';
+import { META_VERSION, createFontLibrary, type StoredFont } from '../features/library/library';
+import { fontInfo } from '../features/library/test-fonts';
+import { createMemoryWorkspaceStore, type WorkspaceStore } from '../platform/workspace-store';
 import Library from './index';
 
-function renderLibrary() {
+function renderLibrary(store?: WorkspaceStore<StoredFont>) {
   const library = createRoot(() =>
-    createFontLibrary({ parser: fakeParser(), loader: fakeLoader(), hash: fakeHash }),
+    createFontLibrary({ parser: fakeParser(), loader: fakeLoader(), hash: fakeHash, store }),
   );
   return render(() => (
     <FontLibraryContext value={library}>
@@ -47,6 +50,25 @@ describe('Library page', () => {
     await waitFor(() => {
       expect(getByRole('alert')).toHaveTextContent('notes.pdf');
     });
+    expect(queryByText('No fonts yet.')).toBeNull();
+  });
+
+  test('restores the fonts saved in this browser', async () => {
+    const store = createMemoryWorkspaceStore<StoredFont>();
+    await store.saveFont({
+      id: 'id-Saved',
+      metaVersion: META_VERSION,
+      bytes: new TextEncoder().encode('Saved').buffer,
+      entry: createFontEntry({
+        id: 'id-Saved',
+        fileName: 'saved.ttf',
+        size: 5,
+        info: fontInfo({ family: 'Saved', fullName: 'Saved Regular' }),
+        addedAt: 1,
+      }),
+    });
+    const { findByText, queryByText } = renderLibrary(store);
+    expect(await findByText('Saved')).toHaveClass('al-card__title');
     expect(queryByText('No fonts yet.')).toBeNull();
   });
 

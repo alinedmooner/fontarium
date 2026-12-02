@@ -6,6 +6,7 @@ import { DropZone } from '../features/library/DropZone';
 import { FontCard } from '../features/library/FontCard';
 import { Notices } from '../features/library/Notices';
 import { plural } from '../lib/format';
+import { Loader } from '../ui/Loader';
 import { SectionHeader } from '../ui/SectionHeader';
 
 /**
@@ -38,7 +39,16 @@ export default function Library() {
       >
         <Show
           when={library.fonts.length > 0}
-          fallback={<p class="muted library__empty">No fonts yet.</p>}
+          fallback={
+            <Show
+              when={library.restoring()}
+              fallback={<p class="muted library__empty">No fonts yet.</p>}
+            >
+              <p class="muted library__empty">
+                <Loader label="Restoring your library" />
+              </p>
+            </Show>
+          }
         >
           <ul class="font-grid">
             <For each={library.fonts}>
