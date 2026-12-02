@@ -9,6 +9,7 @@ import { styleOf } from '../scenarios/font-style';
 import { SCENARIOS, scenarioById } from '../scenarios/registry';
 import type { SampleText } from '../scenarios/sample-text';
 import { Stage } from '../scenarios/Stage';
+import { ExportImageButton } from '../export-image/ExportImageButton';
 import { ShareButton } from '../share/ShareButton';
 import { pairingName, swap, type Pairing, type SavedPairing } from './pairings';
 import './pairings.css';
@@ -37,6 +38,8 @@ export interface PairingsWorkbenchProps {
   onRemove: (id: string) => void;
   /** Creates a private share link; the button shows only when given. */
   onShare?: () => Promise<string>;
+  /** Saves the stage as an image; the button shows only when given. */
+  onExportImage?: (node: HTMLElement) => Promise<void>;
 }
 
 /**
@@ -47,6 +50,7 @@ export interface PairingsWorkbenchProps {
  */
 export function PairingsWorkbench(props: PairingsWorkbenchProps) {
   const find = (id: string | undefined) => props.fonts.find((font) => font.id === id);
+  let stageArea: HTMLDivElement | undefined;
   const nameOf = (id: string) => find(id)?.name;
   const options = () => props.fonts.map((font) => ({ value: font.id, label: font.name }));
   const styleFor = (font: FontEntry) => styleOf(font, props.typeSettings.of(font.id, font.info));
@@ -134,9 +138,21 @@ export function PairingsWorkbench(props: PairingsWorkbenchProps) {
             </div>
 
             <Show when={props.onShare}>{(onShare) => <ShareButton onShare={onShare()} />}</Show>
-            <Show when={stageFonts()}>
-              {(fonts) => <Stage scenario={scenario()} fonts={fonts()} text={props.text} />}
+            <Show when={props.onExportImage}>
+              {(onExportImage) => (
+                <div class="workbench__export">
+                  <ExportImageButton
+                    target={() => stageArea?.querySelector<HTMLElement>('.stage') ?? undefined}
+                    onExport={onExportImage()}
+                  />
+                </div>
+              )}
             </Show>
+            <div ref={stageArea}>
+              <Show when={stageFonts()}>
+                {(fonts) => <Stage scenario={scenario()} fonts={fonts()} text={props.text} />}
+              </Show>
+            </div>
 
             <Show when={props.saved.length > 0}>
               <section class="pairings__saved" aria-label="Saved pairings">

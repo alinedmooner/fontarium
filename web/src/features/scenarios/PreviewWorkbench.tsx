@@ -1,6 +1,7 @@
 import { For, Show } from 'solid-js';
 
 import { Button } from '../../ui/Button';
+import { ExportImageButton } from '../export-image/ExportImageButton';
 import { Select, TextField } from '../../ui/Field';
 import { Tabs } from '../../ui/Tabs';
 import { AxesPanel } from '../axes/AxesPanel';
@@ -32,6 +33,8 @@ export interface PreviewWorkbenchProps {
   onTextChange: (changes: Partial<SampleText>) => void;
   /** Restores the default sample text. */
   onTextReset: () => void;
+  /** Saves the stage as an image; the button shows only when given. */
+  onExportImage?: (node: HTMLElement) => Promise<void>;
 }
 
 /**
@@ -44,6 +47,7 @@ export function PreviewWorkbench(props: PreviewWorkbenchProps) {
   const font = () => props.fonts.find((entry) => entry.id === props.fontId) ?? props.fonts[0];
   const scenario = () => scenarioById(props.scenarioId);
   const settingsOf = (entry: FontEntry) => props.typeSettings.of(entry.id, entry.info);
+  let main: HTMLDivElement | undefined;
 
   return (
     <Show
@@ -94,9 +98,17 @@ export function PreviewWorkbench(props: PreviewWorkbenchProps) {
             >
               Reset text
             </Button>
+            <Show when={props.onExportImage}>
+              {(onExportImage) => (
+                <ExportImageButton
+                  target={() => main?.querySelector<HTMLElement>('.stage') ?? undefined}
+                  onExport={onExportImage()}
+                />
+              )}
+            </Show>
           </div>
           <div class="workbench__body">
-            <div class="workbench__main">
+            <div class="workbench__main" ref={main}>
               <Tabs
                 value={scenario().id}
                 label="Scenario"

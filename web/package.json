@@ -19,6 +19,7 @@
     "@solidjs/web": "2.0.4",
     "idb": "8.0.4",
     "lucide": "1.85.0",
+    "modern-screenshot": "4.7.0",
     "solid-js": "2.0.4"
   },
   "devDependencies": {

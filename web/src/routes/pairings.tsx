@@ -3,6 +3,7 @@ import { useSearchParams } from '@solidjs/router';
 import { Show } from 'solid-js';
 
 import { createTypeSettings } from '../features/axes/type-settings';
+import { libraryImageExport } from '../features/export-image/library-image';
 import { useFontLibrary, useWorkspaceStore } from '../features/library/context';
 import { createPairings, defaultPairing, type Pairing } from '../features/pairings/pairings';
 import { PairingsWorkbench } from '../features/pairings/PairingsWorkbench';
@@ -142,6 +143,11 @@ export default function Pairings() {
           }}
           onRemove={(id) => {
             void pairings.remove(id);
+          }}
+          onExportImage={(node) => {
+            const current = pairing();
+            const ids = current ? [current.heading, current.body, current.accent ?? ''] : [];
+            return libraryImageExport(library, ids, params.scenario)(node);
           }}
           onShare={() => {
             const current = pairing();

@@ -35,6 +35,11 @@ export default defineConfig({
       instances: [{ browser: 'chromium' }],
     },
   },
+  optimizeDeps: {
+    // Loaded with a dynamic import on interaction, so Vite would only find it
+    // mid-run and reload, failing the test files already collected.
+    include: ['modern-screenshot'],
+  },
   build: {
     target: 'esnext',
     assetsInlineLimit: 0,

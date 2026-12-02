@@ -43,6 +43,14 @@ function renderWorkbench(overrides: Partial<PreviewWorkbenchProps> = {}) {
 }
 
 describe('<PreviewWorkbench />', () => {
+  test('offers an image of the stage when exporting is available', () => {
+    const onExportImage = vi.fn(() => Promise.resolve());
+    const { getAllByRole } = renderWorkbench({ onExportImage });
+    const [button] = getAllByRole('button', { name: 'Export image' });
+    fireEvent.click(button!);
+    expect(onExportImage).toHaveBeenCalledWith(expect.any(HTMLElement));
+  });
+
   test('previews the first font in the hero by default', () => {
     const { getByLabelText, getByRole } = renderWorkbench();
     expect(getByLabelText<HTMLSelectElement>('Font').value).toBe(fonts[0]!.id);
