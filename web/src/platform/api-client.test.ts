@@ -104,6 +104,23 @@ describe('createFetchApiClient', () => {
     expect(fetcher.mock.calls[2]![1]?.body).toBe(JSON.stringify({ name: 'A' }));
   });
 
+  test('publishes, unpublishes and reads the gallery', async () => {
+    const fetcher = vi.fn<typeof fetch>(() => respond(200, []));
+    const api = createFetchApiClient(fetcher);
+    await api.publishFont('f1', true);
+    await api.unpublishFont('f1');
+    await api.listPublicFonts();
+    const calls = fetcher.mock.calls.map(
+      ([url, init]) => `${init?.method ?? 'GET'} ${url as string}`,
+    );
+    expect(calls).toEqual([
+      'POST /api/fonts/f1/publish',
+      'POST /api/fonts/f1/unpublish',
+      'GET /api/public/fonts',
+    ]);
+    expect(fetcher.mock.calls[0]![1]?.body).toBe(JSON.stringify({ declareRights: true }));
+  });
+
   test('reports an unreachable server plainly', async () => {
     const api = createFetchApiClient(() => Promise.reject(new TypeError('Failed to fetch')));
     await expect(api.getShare('s')).rejects.toMatchObject({
