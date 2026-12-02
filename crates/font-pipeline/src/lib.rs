@@ -18,10 +18,12 @@
 //! thread with a timeout.
 
 mod hash;
+mod subset;
 
 use font_meta::{FontFormat, FontInfo};
 
 pub use hash::ContentHash;
+pub use subset::{SubsetFont, SubsetRequest, UnicodePreset, subset};
 
 /// Largest upload accepted, in bytes. Same limit as the browser.
 pub const MAX_UPLOAD_BYTES: usize = font_meta::MAX_FONT_BYTES;
@@ -49,6 +51,9 @@ pub enum PipelineError {
     /// The OpenType Sanitizer rejected the font.
     #[error("This font did not pass the safety check, so it cannot be stored.")]
     Unsafe,
+    /// A subset request that keeps no characters.
+    #[error("Choose at least one character range or type some characters.")]
+    EmptySubset,
     /// The sanitized font could not be read or converted.
     #[error("The font could not be processed: {0}.")]
     Unprocessable(String),
@@ -62,6 +67,7 @@ impl PipelineError {
             Self::UnknownFormat => "unknown-format",
             Self::Collection => "collection",
             Self::Unsafe => "unsafe",
+            Self::EmptySubset => "empty-subset",
             Self::Unprocessable(_) => "unprocessable",
         }
     }
@@ -169,9 +175,7 @@ impl Upload<Sanitized> {
         let sfnt = self.stage.sfnt;
         let info = font_meta::inspect(&sfnt)
             .map_err(|error| PipelineError::Unprocessable(error.to_string()))?;
-        let woff2 = woofwoof::compress(&sfnt, &[][..], BROTLI_QUALITY, true)
-            .or_else(|| woofwoof::compress(&sfnt, &[][..], BROTLI_QUALITY, false))
-            .ok_or_else(|| PipelineError::Unprocessable("WOFF2 compression failed".into()))?;
+        let woff2 = to_woff2(&sfnt)?;
         Ok(ProcessedFont {
             hash: self.hash,
             format: self.format,
@@ -181,4 +185,11 @@ impl Upload<Sanitized> {
             info,
         })
     }
+}
+
+/// Compresses an SFNT to WOFF2, transforming `glyf` when the font allows it.
+fn to_woff2(sfnt: &[u8]) -> Result<Vec<u8>, PipelineError> {
+    woofwoof::compress(sfnt, &[][..], BROTLI_QUALITY, true)
+        .or_else(|| woofwoof::compress(sfnt, &[][..], BROTLI_QUALITY, false))
+        .ok_or_else(|| PipelineError::Unprocessable("WOFF2 compression failed".into()))
 }

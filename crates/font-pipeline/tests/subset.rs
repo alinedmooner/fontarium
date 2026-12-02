@@ -13,7 +13,12 @@ fn fixture(name: &str) -> Vec<u8> {
 }
 
 fn processed(name: &str) -> font_pipeline::ProcessedFont {
-    Upload::new(fixture(name)).unwrap().sanitize().unwrap().convert().unwrap()
+    Upload::new(fixture(name))
+        .unwrap()
+        .sanitize()
+        .unwrap()
+        .convert()
+        .unwrap()
 }
 
 fn request(presets: &[UnicodePreset], text: &str) -> SubsetRequest {
@@ -28,8 +33,19 @@ fn a_latin_subset_is_smaller_and_keeps_only_latin() {
     let font = processed("quicksand-regular.ttf");
     let latin = subset(&font.sfnt, &request(&[UnicodePreset::Latin], "")).unwrap();
     assert_eq!(&latin.woff2[..4], b"wOF2");
-    assert!(latin.woff2.len() < font.woff2.len(), "{} >= {}", latin.woff2.len(), font.woff2.len());
-    let blocks: Vec<_> = latin.info.coverage.blocks.iter().map(|b| b.name.as_str()).collect();
+    assert!(
+        latin.woff2.len() < font.woff2.len(),
+        "{} >= {}",
+        latin.woff2.len(),
+        font.woff2.len()
+    );
+    let blocks: Vec<_> = latin
+        .info
+        .coverage
+        .blocks
+        .iter()
+        .map(|b| b.name)
+        .collect();
     assert!(blocks.contains(&"Basic Latin"));
     assert_eq!(latin.info.coverage.blocks[0].covered, 95);
     // The latin range keeps only ı, Œ and œ from Latin Extended-A.
@@ -56,15 +72,21 @@ fn a_subset_keeps_the_licence() {
 fn custom_text_keeps_just_those_characters() {
     let font = processed("quicksand-regular.ttf");
     let word = subset(&font.sfnt, &request(&[], "Hello, hello")).unwrap();
-    // H e l o , space
-    assert_eq!(word.info.coverage.codepoints, 6);
+    // H, h, e, l, o, comma and space.
+    assert_eq!(word.info.coverage.codepoints, 7);
 }
 
 #[test]
 fn presets_and_text_combine() {
     let font = processed("quicksand-regular.ttf");
     let both = subset(&font.sfnt, &request(&[UnicodePreset::Latin], "Ă")).unwrap();
-    let blocks: Vec<_> = both.info.coverage.blocks.iter().map(|b| b.name.as_str()).collect();
+    let blocks: Vec<_> = both
+        .info
+        .coverage
+        .blocks
+        .iter()
+        .map(|b| b.name)
+        .collect();
     assert!(blocks.contains(&"Latin Extended-A"), "{blocks:?}");
 }
 
@@ -87,6 +109,9 @@ fn an_empty_request_is_refused() {
 #[test]
 fn presets_have_stable_names() {
     assert_eq!(UnicodePreset::LatinExt.id(), "latin-ext");
-    assert_eq!(UnicodePreset::from_id("vietnamese"), Some(UnicodePreset::Vietnamese));
+    assert_eq!(
+        UnicodePreset::from_id("vietnamese"),
+        Some(UnicodePreset::Vietnamese)
+    );
     assert_eq!(UnicodePreset::from_id("klingon"), None);
 }
