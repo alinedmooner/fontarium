@@ -62,6 +62,13 @@ export function FontCard(props: FontCardProps) {
           </div>
           <div class="font-card__actions">
             <a
+              class="al-btn al-btn--secondary al-btn--sm"
+              href={`/preview?font=${props.font.id}`}
+              aria-label={`Preview ${props.font.name}`}
+            >
+              <span class="al-btn__label">Preview</span>
+            </a>
+            <a
               class="al-btn al-btn--link al-btn--sm"
               href={`/fonts/${props.font.id}`}
               aria-label={`Details for ${props.font.name}`}

@@ -4,4 +4,7 @@ import type { NavLink } from './AppShell';
  * Primary navigation, in display order. Features add their entry here when
  * their route ships, so the bar never links to a page that does not exist.
  */
-export const NAV_LINKS: readonly NavLink[] = [{ href: '/', label: 'Library' }];
+export const NAV_LINKS: readonly NavLink[] = [
+  { href: '/', label: 'Library' },
+  { href: '/preview', label: 'Preview' },
+];

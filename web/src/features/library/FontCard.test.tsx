@@ -41,6 +41,14 @@ describe('<FontCard />', () => {
     expect(getByText('Restricted').closest('.al-badge')).toHaveClass('al-badge--danger');
   });
 
+  test('opens the font in the preview', () => {
+    const { getByRole } = render(() => <FontCard font={entry()} onRemove={vi.fn()} />);
+    expect(getByRole('link', { name: 'Preview Quicksand Regular' })).toHaveAttribute(
+      'href',
+      '/preview?font=abcdef1234567890',
+    );
+  });
+
   test('links to the details and removes on request', () => {
     const onRemove = vi.fn();
     const { getByRole } = render(() => <FontCard font={entry()} onRemove={onRemove} />);
