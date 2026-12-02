@@ -80,7 +80,7 @@ export function CollectionsView(props: CollectionsViewProps) {
                   fallback={
                     <div class="collections__head">
                       <h2 class="collections__name">{collection.name}</h2>
-                      <span class="al-eyebrow">{`${String(collection.fonts.length)} fonts`}</span>
+                      <span class="al-eyebrow">{`${String(collection.fonts.length)} ${collection.fonts.length === 1 ? 'font' : 'fonts'}`}</span>
                       <div class="collections__actions">
                         <IconButton
                           icon={Pencil}
