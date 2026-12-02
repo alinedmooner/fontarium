@@ -35,8 +35,14 @@
   text-wrap: pretty;
 }
 
+.sc-accent,
 .sc-eyebrow {
-  font-family: var(--fx-body-family);
+  font-family: var(--fx-accent-family);
+  font-variation-settings: var(--fx-accent-variation);
+  font-feature-settings: var(--fx-accent-features);
+}
+
+.sc-eyebrow {
   font-size: var(--text-xs);
   font-weight: 500;
   letter-spacing: var(--tracking-wider);

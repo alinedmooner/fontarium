@@ -32,7 +32,19 @@ describe('stageStyle', () => {
       '--fx-body-family': '"fx-b", system-ui, sans-serif',
       '--fx-body-variation': 'normal',
       '--fx-body-features': 'normal',
+      '--fx-accent-family': '"fx-b", system-ui, sans-serif',
+      '--fx-accent-variation': 'normal',
+      '--fx-accent-features': 'normal',
     });
+  });
+
+  test('sets an accent font for eyebrows, labels and numerals', () => {
+    const style = stageStyle({
+      heading: { family: 'fx-a' },
+      body: { family: 'fx-b' },
+      accent: { family: 'fx-c' },
+    });
+    expect(style['--fx-accent-family']).toBe('"fx-c", system-ui, sans-serif');
   });
 
   test('passes variation and feature settings through', () => {

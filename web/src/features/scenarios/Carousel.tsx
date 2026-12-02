@@ -62,7 +62,7 @@ export function Carousel(props: ScenarioProps) {
               aria-roledescription="slide"
               aria-label={`${String(index() + 1)} of ${String(slides().length)}`}
             >
-              <span class="sc-carousel__number sc-heading">
+              <span class="sc-carousel__number sc-accent">
                 {String(index() + 1).padStart(2, '0')}
               </span>
               <p class="sc-carousel__title sc-heading">{slide.title}</p>
