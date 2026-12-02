@@ -72,7 +72,12 @@ async fn lists_only_the_visitors_own_fonts_newest_first() {
     upload(&other, "onest-latin.woff2").await;
 
     let mine: Value = app.server.get("/api/fonts").await.json();
-    let families: Vec<_> = mine.as_array().unwrap().iter().map(|f| f["family"].clone()).collect();
+    let families: Vec<_> = mine
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["family"].clone())
+        .collect();
     assert_eq!(families, ["Cantarell", "Quicksand"]);
 
     let theirs: Value = other.get("/api/fonts").await.json();
@@ -97,9 +102,16 @@ async fn deleting_a_font_forgets_it_and_its_unused_files() {
     let font: Value = upload(&app.server, "quicksand-regular.ttf").await.json();
     let path = format!("/api/fonts/{}", font["id"].as_str().unwrap());
 
-    app.server.delete(&path).await.assert_status(StatusCode::NO_CONTENT);
+    app.server
+        .delete(&path)
+        .await
+        .assert_status(StatusCode::NO_CONTENT);
     app.server.get(&path).await.assert_status_not_found();
-    let woff2 = app.data.path().join("fonts/76").join(format!("{QUICKSAND}.woff2"));
+    let woff2 = app
+        .data
+        .path()
+        .join("fonts/76")
+        .join(format!("{QUICKSAND}.woff2"));
     assert!(!woff2.exists());
 }
 
@@ -108,10 +120,15 @@ async fn files_shared_by_two_owners_survive_one_deletion() {
     let app = common::spawn().await;
     let mine: Value = upload(&app.server, "quicksand-regular.ttf").await.json();
     let other = common::visitor(&app.state);
-    upload(&other, "quicksand-regular.ttf").await.assert_status(StatusCode::CREATED);
+    upload(&other, "quicksand-regular.ttf")
+        .await
+        .assert_status(StatusCode::CREATED);
 
     let path = format!("/api/fonts/{}", mine["id"].as_str().unwrap());
-    app.server.delete(&path).await.assert_status(StatusCode::NO_CONTENT);
+    app.server
+        .delete(&path)
+        .await
+        .assert_status(StatusCode::NO_CONTENT);
     other
         .get(&format!("/files/{QUICKSAND}.woff2"))
         .await
@@ -125,7 +142,10 @@ async fn serves_woff2_files_as_immutable_fonts() {
     let response = app.server.get(&format!("/files/{QUICKSAND}.woff2")).await;
     response.assert_status_ok();
     assert_eq!(response.header("content-type"), "font/woff2");
-    assert_eq!(response.header("cache-control"), "public, max-age=31536000, immutable");
+    assert_eq!(
+        response.header("cache-control"),
+        "public, max-age=31536000, immutable"
+    );
     assert_eq!(response.header("x-content-type-options"), "nosniff");
     assert_eq!(&response.as_bytes()[..4], b"wOF2");
 }

@@ -46,7 +46,9 @@ pub async fn spawn() -> TestApp {
 /// A browser of its own: a test server over the same state that keeps its
 /// own cookies, so it is a different anonymous owner.
 pub fn visitor(state: &AppState) -> TestServer {
-    TestServer::builder().save_cookies().build(app(state.clone()))
+    TestServer::builder()
+        .save_cookies()
+        .build(app(state.clone()))
 }
 
 /// Reads a fixture shared with the font-meta crate.
