@@ -1,6 +1,7 @@
 import type { CollectionResource } from './api/generated/CollectionResource';
 import type { FontResource } from './api/generated/FontResource';
 import type { Me } from './api/generated/Me';
+import type { PublicFont } from './api/generated/PublicFont';
 import type { ShareCreated } from './api/generated/ShareCreated';
 import type { SharedView } from './api/generated/SharedView';
 import type { ShareInput } from './api/generated/ShareInput';
@@ -51,6 +52,12 @@ export interface ApiClient {
   addToCollection: (id: string, fontId: string) => Promise<void>;
   /** Takes a server font out of a collection. */
   removeFromCollection: (id: string, fontId: string) => Promise<void>;
+  /** Puts one of the account's fonts in the gallery. */
+  publishFont: (id: string, declareRights: boolean) => Promise<FontResource>;
+  /** Makes one of the account's fonts private. */
+  unpublishFont: (id: string) => Promise<FontResource>;
+  /** The public gallery. */
+  listPublicFonts: () => Promise<PublicFont[]>;
 }
 
 /**
@@ -74,6 +81,16 @@ function isEnvelope(body: unknown): body is { error: { code: string; message: st
  */
 function json(method: string, body: unknown): RequestInit {
   return { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+}
+
+/**
+ * Path of one server font.
+ *
+ * @param id - Font id.
+ * @returns The path.
+ */
+function fontPath(id: string): string {
+  return `/api/fonts/${encodeURIComponent(id)}`;
 }
 
 /**
@@ -154,6 +171,15 @@ export function createFetchApiClient(
       await request<undefined>(`${collectionPath(id)}/fonts/${encodeURIComponent(fontId)}`, {
         method: 'PUT',
       });
+    },
+    publishFont(id, declareRights) {
+      return request<FontResource>(`${fontPath(id)}/publish`, json('POST', { declareRights }));
+    },
+    unpublishFont(id) {
+      return request<FontResource>(`${fontPath(id)}/unpublish`, { method: 'POST' });
+    },
+    listPublicFonts() {
+      return request<PublicFont[]>('/api/public/fonts');
     },
     async removeFromCollection(id, fontId) {
       await request<undefined>(`${collectionPath(id)}/fonts/${encodeURIComponent(fontId)}`, {

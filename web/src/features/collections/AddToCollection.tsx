@@ -46,7 +46,7 @@ export function AddToCollection(props: AddToCollectionProps) {
         when={props.collections.length > 0}
         fallback={
           <p class="muted">
-            Group fonts you use together. <a href="/collections">Create a collection</a>
+            No collections yet. <a href="/collections">Create a collection</a>
           </p>
         }
       >

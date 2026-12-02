@@ -33,7 +33,14 @@ export function createFakeApi(): FakeApi {
       const hash = fileName.replace(/\.\w+$/, '');
       const existing = [...fonts.values()].find((font) => font.hash === hash);
       if (existing) return Promise.resolve(existing);
-      const font = { id: id('f'), hash, family: hash, style: 'Regular', fileName } as FontResource;
+      const font = {
+        id: id('f'),
+        hash,
+        family: hash,
+        style: 'Regular',
+        fileName,
+        visibility: 'private',
+      } as FontResource;
       fonts.set(font.id, font);
       return Promise.resolve(font);
     },
@@ -71,6 +78,30 @@ export function createFakeApi(): FakeApi {
       if (!found.fontIds.includes(fontId)) found.fontIds = [...found.fontIds, fontId];
       return Promise.resolve();
     },
+    publishFont(key) {
+      const font = fonts.get(key);
+      if (!font) return Promise.reject(new Error('not found'));
+      font.visibility = 'public';
+      return Promise.resolve({ ...font });
+    },
+    unpublishFont(key) {
+      const font = fonts.get(key);
+      if (!font) return Promise.reject(new Error('not found'));
+      font.visibility = 'private';
+      return Promise.resolve({ ...font });
+    },
+    listPublicFonts: () =>
+      Promise.resolve(
+        [...fonts.values()]
+          .filter((font) => font.visibility === 'public')
+          .map((font) => ({
+            id: font.id,
+            family: font.family,
+            style: font.style,
+            license: 'ofl' as const,
+            woff2Url: `/files/${font.hash}.woff2`,
+          })),
+      ),
     removeFromCollection(key, fontId) {
       const found = collection(key);
       found.fontIds = found.fontIds.filter((font) => font !== fontId);

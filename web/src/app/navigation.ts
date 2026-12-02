@@ -10,4 +10,5 @@ export const NAV_LINKS: readonly NavLink[] = [
   { href: '/compare', label: 'Compare' },
   { href: '/pairings', label: 'Pair' },
   { href: '/collections', label: 'Collections' },
+  { href: '/gallery', label: 'Gallery' },
 ];
