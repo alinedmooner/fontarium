@@ -1,0 +1,51 @@
+/*
+ * Type scale tool. Semantic tokens only; sample sizes come from the scale.
+ */
+
+.typescale {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.typescale__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.typescale__steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-hairline);
+  list-style: none;
+}
+
+.typescale__step {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) 1fr;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.typescale__label {
+  white-space: nowrap;
+}
+
+.typescale__sample {
+  margin: 0;
+  overflow: hidden;
+  line-height: var(--leading-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-synthesis: none;
+}
+
+@media (max-width: 640px) {
+  .typescale__step {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}
