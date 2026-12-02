@@ -22,5 +22,13 @@
     "skipLibCheck": true,
     "types": ["vite/client", "@vitest/browser-playwright", "node"]
   },
-  "include": ["src", "scripts", "file-routes.d.ts", "vite.config.ts", "vitest-setup.ts"]
+  "include": [
+    "src",
+    "e2e",
+    "scripts",
+    "file-routes.d.ts",
+    "playwright.config.ts",
+    "vite.config.ts",
+    "vitest-setup.ts"
+  ]
 }

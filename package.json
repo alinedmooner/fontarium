@@ -15,6 +15,7 @@
     "gen:types": "cargo test -p font-meta -p server --features font-meta/ts,server/ts --quiet",
     "test": "pnpm --filter @fontarium/web test",
     "test:rust": "cargo test --workspace",
+    "test:e2e": "pnpm build:wasm && pnpm build && cargo build -p server --release && pnpm --filter @fontarium/web test:e2e",
     "lint": "pnpm --filter @fontarium/web lint",
     "lint:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings",
     "typecheck": "pnpm --filter @fontarium/web typecheck",

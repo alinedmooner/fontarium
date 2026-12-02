@@ -20,7 +20,8 @@ Every pull request follows red, green, refactor, and its commits show it:
 
 Do not write production code without a failing test that requires it. A red commit imports code that does not exist yet, so it cannot pass type-aware lint: commit it with `LEFTHOOK_EXCLUDE=eslint git commit …`. Every other hook still runs, and CI checks the pull request head. Tests describe behaviour, not implementation details.
 
-- Web: Vitest in browser mode (real Chromium, so `FontFace` and `document.fonts` are real) with `@solidjs/testing-library`. End-to-end flows with Playwright.
+- Web: Vitest in browser mode (real Chromium, so `FontFace` and `document.fonts` are real) with `@solidjs/testing-library`.
+- End-to-end: Playwright specs in `web/e2e/` run against the release binary with development sign-in (`pnpm test:e2e`). Add a flow there when a feature crosses the browser and the server.
 - Rust: `cargo test`, with small OFL-licensed font fixtures under `crates/*/tests/fixtures/`.
 
 ## Documentation comments
