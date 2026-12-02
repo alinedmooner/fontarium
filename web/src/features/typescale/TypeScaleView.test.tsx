@@ -43,7 +43,10 @@ describe('<TypeScaleView />', () => {
 
   test('offers the scale as CSS', () => {
     const { getByRole } = renderView();
-    expect(getByRole('region', { name: 'CSS' })).toHaveTextContent('--step-0: 1rem;');
+    const css = getByRole('region', { name: 'CSS' });
+    expect(css).toHaveTextContent('--step-0: 1rem;');
+    expect(css).toHaveTextContent('Use a step with font-size: var(--step-2);');
+    expect(css).not.toHaveTextContent('WOFF2');
   });
 
   test('points to the library when there are no fonts', () => {
