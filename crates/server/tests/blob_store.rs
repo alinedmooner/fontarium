@@ -12,7 +12,10 @@ fn hash() -> ContentHash {
 async fn stores_files_by_hash_in_sharded_directories() {
     let dir = tempfile::tempdir().unwrap();
     let store = DiskBlobStore::new(dir.path());
-    store.put(&hash(), BlobKind::Woff2, b"wOF2data".to_vec()).await.unwrap();
+    store
+        .put(&hash(), BlobKind::Woff2, b"wOF2data".to_vec())
+        .await
+        .unwrap();
     let path = dir.path().join("76").join(format!("{}.woff2", hash()));
     assert_eq!(std::fs::read(path).unwrap(), b"wOF2data");
 }
@@ -21,8 +24,14 @@ async fn stores_files_by_hash_in_sharded_directories() {
 async fn reads_back_what_it_stored() {
     let dir = tempfile::tempdir().unwrap();
     let store = DiskBlobStore::new(dir.path());
-    store.put(&hash(), BlobKind::TrueType, b"ttf".to_vec()).await.unwrap();
-    assert_eq!(store.get(&hash(), BlobKind::TrueType).await.unwrap(), Some(b"ttf".to_vec()));
+    store
+        .put(&hash(), BlobKind::TrueType, b"ttf".to_vec())
+        .await
+        .unwrap();
+    assert_eq!(
+        store.get(&hash(), BlobKind::TrueType).await.unwrap(),
+        Some(b"ttf".to_vec())
+    );
     assert_eq!(store.get(&hash(), BlobKind::Woff2).await.unwrap(), None);
 }
 
@@ -30,8 +39,14 @@ async fn reads_back_what_it_stored() {
 async fn storing_the_same_file_twice_is_harmless() {
     let dir = tempfile::tempdir().unwrap();
     let store = DiskBlobStore::new(dir.path());
-    store.put(&hash(), BlobKind::Woff2, b"one".to_vec()).await.unwrap();
-    store.put(&hash(), BlobKind::Woff2, b"one".to_vec()).await.unwrap();
+    store
+        .put(&hash(), BlobKind::Woff2, b"one".to_vec())
+        .await
+        .unwrap();
+    store
+        .put(&hash(), BlobKind::Woff2, b"one".to_vec())
+        .await
+        .unwrap();
     assert!(store.exists(&hash(), BlobKind::Woff2).await.unwrap());
 }
 
@@ -39,7 +54,10 @@ async fn storing_the_same_file_twice_is_harmless() {
 async fn leaves_no_temporary_files_behind() {
     let dir = tempfile::tempdir().unwrap();
     let store = DiskBlobStore::new(dir.path());
-    store.put(&hash(), BlobKind::OpenType, b"otf".to_vec()).await.unwrap();
+    store
+        .put(&hash(), BlobKind::OpenType, b"otf".to_vec())
+        .await
+        .unwrap();
     let names: Vec<_> = std::fs::read_dir(dir.path().join("76"))
         .unwrap()
         .map(|entry| entry.unwrap().file_name().into_string().unwrap())

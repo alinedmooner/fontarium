@@ -112,7 +112,10 @@ fn rejects_fonts_the_sanitizer_refuses() {
 
 #[test]
 fn content_hashes_are_validated() {
-    assert!(ContentHash::parse("766f6d81bc3ddc2201ec59be9b18d917e1f6fbb8600c69b573791bb7d01ac94c").is_some());
+    assert!(
+        ContentHash::parse("766f6d81bc3ddc2201ec59be9b18d917e1f6fbb8600c69b573791bb7d01ac94c")
+            .is_some()
+    );
     assert!(ContentHash::parse("766F6D").is_none());
     assert!(ContentHash::parse("../../etc/passwd").is_none());
     assert!(ContentHash::parse(&"g".repeat(64)).is_none());
