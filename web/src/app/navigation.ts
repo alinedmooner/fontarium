@@ -7,4 +7,5 @@ import type { NavLink } from './AppShell';
 export const NAV_LINKS: readonly NavLink[] = [
   { href: '/', label: 'Library' },
   { href: '/preview', label: 'Preview' },
+  { href: '/compare', label: 'Compare' },
 ];

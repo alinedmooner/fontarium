@@ -1,0 +1,61 @@
+/*
+ * Comparison view. Semantic tokens only.
+ */
+
+.compare {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-10);
+}
+
+.compare__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.compare__fonts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.compare__axes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-6);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+.compare__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare__item {
+  min-width: 0;
+}
+
+.compare__name {
+  margin: 0;
+  font: var(--type-label);
+}
+
+.compare__empty {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .compare__controls {
+    grid-template-columns: 1fr;
+  }
+}
