@@ -2,9 +2,10 @@
 
 mod collections;
 mod files;
-mod fonts;
+pub(crate) mod fonts;
 mod health;
 mod shares;
+mod subset;
 mod web;
 
 use axum::Router;
@@ -33,6 +34,7 @@ pub fn api() -> Router<AppState> {
         .route("/fonts/{id}", get(fonts::get).delete(fonts::delete))
         .route("/fonts/{id}/download", get(fonts::download))
         .route("/fonts/{id}/publish", axum::routing::post(fonts::publish))
+        .route("/fonts/{id}/subset", axum::routing::post(subset::subset))
         .route(
             "/fonts/{id}/unpublish",
             axum::routing::post(fonts::unpublish),

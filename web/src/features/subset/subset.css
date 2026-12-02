@@ -1,0 +1,35 @@
+/*
+ * Subset panel. Semantic tokens only.
+ */
+
+.subset {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 640px;
+}
+
+.subset__sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.subset__sets legend {
+  width: 100%;
+  margin-bottom: var(--space-3);
+}
+
+.subset__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.subset__result {
+  margin: 0;
+  font: var(--type-body-sm);
+}

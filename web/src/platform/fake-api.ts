@@ -102,6 +102,7 @@ export function createFakeApi(): FakeApi {
             woff2Url: `/files/${font.hash}.woff2`,
           })),
       ),
+    subsetFont: () => Promise.reject(new Error('not supported')),
     removeFromCollection(key, fontId) {
       const found = collection(key);
       found.fontIds = found.fontIds.filter((font) => font !== fontId);

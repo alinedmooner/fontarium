@@ -1,6 +1,6 @@
 import { Title } from '@solidjs/meta';
 import type { RouteProps } from '@solidjs/router';
-import { Show, createEffect } from 'solid-js';
+import { Show, createEffect, createSignal } from 'solid-js';
 
 import { useAccount } from '../../app/account';
 import { AddToCollection } from '../../features/collections/AddToCollection';
@@ -9,6 +9,8 @@ import { publishEligibility } from '../../features/licensing/eligibility';
 import { PublishPanel } from '../../features/licensing/PublishPanel';
 import { createPublishing } from '../../features/licensing/use-publishing';
 import { useApi } from '../../features/share/context';
+import { SubsetPanel } from '../../features/subset/SubsetPanel';
+import { downloadSubset, saveFile } from '../../features/subset/subset';
 
 import { useFontLibrary } from '../../features/library/context';
 import { FontDetails } from '../../features/library/FontDetails';
@@ -26,7 +28,11 @@ export default function FontPage(props: RouteProps<'/fonts/:id'>) {
   const font = () => library.find(props.params.id);
   const account = useAccount();
   const collections = useCollections();
-  const publishing = createPublishing(useApi(), () => props.params.id);
+  const api = useApi();
+  const publishing = createPublishing(api, () => props.params.id);
+  const [subsetBusy, setSubsetBusy] = createSignal(false);
+  const [subsetSize, setSubsetSize] = createSignal<number>();
+  const [subsetError, setSubsetError] = createSignal<string>();
   createEffect(
     () => account.state().status === 'signed-in' && props.params.id,
     (load) => {
@@ -51,6 +57,47 @@ export default function FontPage(props: RouteProps<'/fonts/:id'>) {
           <>
             <Title>{`${entry().name} · Fontarium`}</Title>
             <FontDetails font={entry()} />
+            <div class="account-sections">
+              <SectionHeader
+                label="Export"
+                title="Subset."
+                description="Keep only the characters your site uses, for a smaller file."
+                hairline
+              >
+                <SubsetPanel
+                  originalSize={entry().size}
+                  lastSize={subsetSize()}
+                  busy={subsetBusy()}
+                  onSubset={(input) => {
+                    const bytes = library.bytes(entry().id);
+                    if (!bytes) return;
+                    setSubsetBusy(true);
+                    setSubsetError(undefined);
+                    downloadSubset(
+                      api,
+                      saveFile,
+                      { hash: entry().id, bytes, fileName: entry().fileName },
+                      entry().name,
+                      input,
+                    )
+                      .then(setSubsetSize)
+                      .catch((failure: unknown) => {
+                        setSubsetError(
+                          failure instanceof Error ? failure.message : 'The subset failed.',
+                        );
+                      })
+                      .finally(() => setSubsetBusy(false));
+                  }}
+                />
+                <Show when={subsetError()}>
+                  {(message) => (
+                    <p class="share__error" role="alert">
+                      {message()}
+                    </p>
+                  )}
+                </Show>
+              </SectionHeader>
+            </div>
             <Show when={account.state().status === 'signed-in' && !collections.loading()}>
               <div class="account-sections">
                 <SectionHeader
