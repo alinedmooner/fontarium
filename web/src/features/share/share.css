@@ -1,0 +1,54 @@
+/*
+ * Share button and link. Semantic tokens only.
+ */
+
+.share {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.share__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.share__note {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-body-sm);
+}
+
+.share__result {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 640px;
+}
+
+.share__link {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.share__link .al-control {
+  flex: 1;
+}
+
+.share__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--danger-fg);
+  font: var(--type-body-sm);
+}
+
+.shared__empty {
+  margin-top: var(--space-8);
+}
+
+.shared {
+  margin-top: var(--space-10);
+}

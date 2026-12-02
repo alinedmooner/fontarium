@@ -222,3 +222,63 @@ pub enum Deleted {
     /// Deleted, and it was the last use of the file with this hash.
     LastUse(String),
 }
+
+/// A stored share.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct ShareRow {
+    /// Secret slug.
+    pub slug: String,
+    /// Owner id, used to resolve the owner's fonts.
+    pub owner: String,
+    /// `pairing` or `comparison`.
+    pub kind: String,
+    /// What the share shows, as JSON.
+    pub payload_json: String,
+    /// ISO-8601 creation time.
+    pub created_at: String,
+}
+
+/// Share links in SQLite.
+#[derive(Clone)]
+pub struct ShareRepo {
+    db: SqlitePool,
+}
+
+impl ShareRepo {
+    /// Wraps a pool.
+    pub fn new(db: SqlitePool) -> Self {
+        Self { db }
+    }
+
+    /// Records a share.
+    pub async fn insert(
+        &self,
+        slug: &str,
+        owner: &str,
+        kind: &str,
+        payload_json: &str,
+    ) -> sqlx::Result<()> {
+        sqlx::query(concat!(
+            "INSERT INTO shares (slug, owner, kind, payload_json, created_at) VALUES (?, ?, ?, ?, ",
+            now!(),
+            ")"
+        ))
+        .bind(slug)
+        .bind(owner)
+        .bind(kind)
+        .bind(payload_json)
+        .execute(&self.db)
+        .await?;
+        Ok(())
+    }
+
+    /// Looks a share up by slug.
+    pub async fn get(&self, slug: &str) -> sqlx::Result<Option<ShareRow>> {
+        sqlx::query_as(
+            "SELECT slug, owner, kind, payload_json, created_at FROM shares WHERE slug = ?",
+        )
+        .bind(slug)
+        .fetch_optional(&self.db)
+        .await
+    }
+}

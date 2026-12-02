@@ -219,3 +219,51 @@ pub async fn delete(
         }
     }
 }
+
+/// Keeps a download file name to letters, digits and dashes.
+fn download_name(family: &str, style: &str) -> String {
+    let clean = |value: &str| -> String {
+        value
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join("")
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+            .collect()
+    };
+    format!("{}-{}.woff2", clean(family), clean(style))
+}
+
+/// `GET /api/fonts/{id}/download`: the visitor's own font as a WOFF2 file.
+pub async fn download(
+    State(state): State<AppState>,
+    Owner(owner): Owner,
+    Path(id): Path<String>,
+) -> Result<axum::response::Response, ApiError> {
+    let row = state
+        .fonts()
+        .get(&owner, &id)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+    let hash = ContentHash::parse(&row.sha256).ok_or(ApiError::NotFound)?;
+    let bytes = state
+        .blobs()
+        .get(&hash, BlobKind::Woff2)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+    let disposition = format!(
+        "attachment; filename=\"{}\"",
+        download_name(&row.family, &row.style)
+    );
+    Ok((
+        [
+            (
+                axum::http::header::CONTENT_TYPE,
+                BlobKind::Woff2.content_type().to_owned(),
+            ),
+            (axum::http::header::CONTENT_DISPOSITION, disposition),
+        ],
+        bytes,
+    )
+        .into_response())
+}

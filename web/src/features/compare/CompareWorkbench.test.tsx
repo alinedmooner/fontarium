@@ -71,6 +71,13 @@ describe('<CompareWorkbench />', () => {
     }
   });
 
+  test('offers a share link when sharing is available', () => {
+    const { getAllByRole } = renderCompare({
+      onShare: vi.fn(() => Promise.resolve('https://x/p/1')),
+    });
+    expect(getAllByRole('button', { name: 'Share link' })).toHaveLength(1);
+  });
+
   test('asks for at least two fonts', () => {
     const { getByText, queryAllByRole } = renderCompare({ selected: [alpha.id] });
     expect(getByText('Choose two or more fonts to compare.')).toBeInTheDocument();

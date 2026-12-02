@@ -3,6 +3,7 @@
 mod files;
 mod fonts;
 mod health;
+mod shares;
 mod web;
 
 use axum::Router;
@@ -28,6 +29,9 @@ pub fn api() -> Router<AppState> {
                 .layer(DefaultBodyLimit::max(UPLOAD_BODY_LIMIT)),
         )
         .route("/fonts/{id}", get(fonts::get).delete(fonts::delete))
+        .route("/fonts/{id}/download", get(fonts::download))
+        .route("/shares", axum::routing::post(shares::create))
+        .route("/shares/{slug}", get(shares::get))
         .fallback(|| async { ApiError::NotFound })
 }
 

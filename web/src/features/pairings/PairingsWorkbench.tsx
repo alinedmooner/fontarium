@@ -9,6 +9,7 @@ import { styleOf } from '../scenarios/font-style';
 import { SCENARIOS, scenarioById } from '../scenarios/registry';
 import type { SampleText } from '../scenarios/sample-text';
 import { Stage } from '../scenarios/Stage';
+import { ShareButton } from '../share/ShareButton';
 import { pairingName, swap, type Pairing, type SavedPairing } from './pairings';
 import './pairings.css';
 
@@ -34,6 +35,8 @@ export interface PairingsWorkbenchProps {
   onSave: (pairing: Pairing) => void;
   /** Removes a saved pairing. */
   onRemove: (id: string) => void;
+  /** Creates a private share link; the button shows only when given. */
+  onShare?: () => Promise<string>;
 }
 
 /**
@@ -130,6 +133,7 @@ export function PairingsWorkbench(props: PairingsWorkbenchProps) {
               </Button>
             </div>
 
+            <Show when={props.onShare}>{(onShare) => <ShareButton onShare={onShare()} />}</Show>
             <Show when={stageFonts()}>
               {(fonts) => <Stage scenario={scenario()} fonts={fonts()} text={props.text} />}
             </Show>

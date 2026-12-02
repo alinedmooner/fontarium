@@ -6,7 +6,7 @@ use sqlx::SqlitePool;
 
 use crate::Config;
 use crate::blobs::{BlobStore, DiskBlobStore};
-use crate::repo::FontRepo;
+use crate::repo::{FontRepo, ShareRepo};
 
 /// What every handler can reach: the database and the configuration.
 /// Cheap to clone.
@@ -44,6 +44,11 @@ impl AppState {
     /// The fonts repository.
     pub fn fonts(&self) -> FontRepo {
         FontRepo::new(self.inner.db.clone())
+    }
+
+    /// The shares repository.
+    pub fn shares(&self) -> ShareRepo {
+        ShareRepo::new(self.inner.db.clone())
     }
 
     /// The connection pool.

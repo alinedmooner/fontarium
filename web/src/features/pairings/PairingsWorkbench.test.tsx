@@ -87,6 +87,14 @@ describe('<PairingsWorkbench />', () => {
     expect(props.onRemove).toHaveBeenCalledWith('p1');
   });
 
+  test('offers a share link only when sharing is available', () => {
+    const plain = renderPairings();
+    expect(plain.queryByRole('button', { name: 'Share link' })).toBeNull();
+    plain.unmount();
+    const shared = renderPairings({ onShare: vi.fn(() => Promise.resolve('https://x/p/1')) });
+    expect(shared.getByRole('button', { name: 'Share link' })).toBeInTheDocument();
+  });
+
   test('points to the library when there are no fonts', () => {
     const { getByRole } = renderPairings({ fonts: [] });
     expect(getByRole('link', { name: 'Add fonts in the library' })).toHaveAttribute('href', '/');
