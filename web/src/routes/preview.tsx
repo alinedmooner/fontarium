@@ -3,6 +3,7 @@ import { useSearchParams } from '@solidjs/router';
 import { Show } from 'solid-js';
 
 import { createTypeSettings } from '../features/axes/type-settings';
+import { libraryImageExport } from '../features/export-image/library-image';
 import { useFontLibrary, useWorkspaceStore } from '../features/library/context';
 import { PreviewWorkbench } from '../features/scenarios/PreviewWorkbench';
 import { createSampleText } from '../features/scenarios/sample-text';
@@ -44,6 +45,13 @@ export default function Preview() {
           onTextChange={(changes) => {
             void text.update(changes);
           }}
+          onExportImage={(node) =>
+            libraryImageExport(
+              library,
+              [params.font ?? library.fonts[0]?.id ?? ''],
+              params.scenario,
+            )(node)
+          }
           onTextReset={() => {
             void text.reset();
           }}

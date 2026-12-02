@@ -5,6 +5,7 @@ import { Show } from 'solid-js';
 import { createTypeSettings } from '../features/axes/type-settings';
 import { parseSelection, serialiseSelection } from '../features/compare/compare';
 import { CompareWorkbench } from '../features/compare/CompareWorkbench';
+import { libraryImageExport } from '../features/export-image/library-image';
 import { useFontLibrary, useWorkspaceStore } from '../features/library/context';
 import { createSampleText } from '../features/scenarios/sample-text';
 import { useApi } from '../features/share/context';
@@ -49,6 +50,7 @@ export default function Compare() {
           onScenarioChange={(scenario) => {
             setParams({ scenario });
           }}
+          onExportImage={(node) => libraryImageExport(library, selected(), params.scenario)(node)}
           onShare={(fonts) =>
             shareLink(
               api,

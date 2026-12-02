@@ -8,6 +8,7 @@ import type { FontEntry } from '../library/font-entry';
 import { SCENARIOS, scenarioById } from '../scenarios/registry';
 import type { SampleText } from '../scenarios/sample-text';
 import { Stage } from '../scenarios/Stage';
+import { ExportImageButton } from '../export-image/ExportImageButton';
 import { ShareButton } from '../share/ShareButton';
 import { compareStyle, sharedAxes, toggleSelection } from './compare';
 import '../axes/axes.css';
@@ -44,6 +45,8 @@ export interface CompareWorkbenchProps {
    * (own settings plus shared axes). The button shows only when given.
    */
   onShare?: (fonts: ComparedStyle[]) => Promise<string>;
+  /** Saves the comparison as an image; the button shows only when given. */
+  onExportImage?: (node: HTMLElement) => Promise<void>;
 }
 
 /**
@@ -54,6 +57,7 @@ export interface CompareWorkbenchProps {
  * @param props - See {@link CompareWorkbenchProps}.
  */
 export function CompareWorkbench(props: CompareWorkbenchProps) {
+  let grid: HTMLUListElement | undefined;
   const base = createUniqueId();
   const [shared, setShared] = createSignal<Record<string, number>>({});
   const scenario = () => scenarioById(props.scenarioId);
@@ -172,7 +176,14 @@ export function CompareWorkbench(props: CompareWorkbenchProps) {
               />
             )}
           </Show>
-          <ul class="compare__grid">
+          <Show when={props.onExportImage}>
+            {(onExportImage) => (
+              <div class="workbench__export">
+                <ExportImageButton target={() => grid} onExport={onExportImage()} />
+              </div>
+            )}
+          </Show>
+          <ul class="compare__grid" ref={grid}>
             <For each={compared()}>
               {(font) => {
                 const style = () =>
