@@ -21,6 +21,8 @@ export default defineConfig({
     strictPort: true,
     // Tests read the font fixtures shared with the Rust crates.
     fs: { allow: ['..'] },
+    // In development the Rust server answers the API (`pnpm server`).
+    proxy: { '/api': 'http://127.0.0.1:3000', '/files': 'http://127.0.0.1:3000' },
   },
   test: {
     globals: false,

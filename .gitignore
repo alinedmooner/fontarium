@@ -18,6 +18,7 @@ web/__screenshots__/
 .env.*
 !.env.example
 data/
+/crates/server/data/
 *.db
 *.db-shm
 *.db-wal
