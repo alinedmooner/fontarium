@@ -22,6 +22,7 @@ const UPLOAD_BODY_LIMIT: usize = font_pipeline::MAX_UPLOAD_BYTES + 64 * 1024;
 pub fn api() -> Router<AppState> {
     Router::new()
         .route("/health", get(health::health))
+        .route("/me", get(crate::auth::me))
         .route(
             "/fonts",
             get(fonts::list)

@@ -13,6 +13,18 @@ pub struct ConfigError {
     pub reason: String,
 }
 
+/// GitHub OAuth App credentials.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GitHubCredentials {
+    /// `GITHUB_CLIENT_ID`.
+    pub client_id: String,
+    /// `GITHUB_CLIENT_SECRET`.
+    pub client_secret: String,
+    /// Callback registered with the OAuth App:
+    /// `<FONTARIUM_PUBLIC_URL>/auth/github/callback`.
+    pub redirect_url: String,
+}
+
 /// Server configuration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
@@ -22,6 +34,12 @@ pub struct Config {
     pub data_dir: PathBuf,
     /// Built web app to serve (`FONTARIUM_WEB_DIR`, default `web/dist/client`).
     pub web_dir: PathBuf,
+    /// GitHub sign-in, when both `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set.
+    pub github: Option<GitHubCredentials>,
+    /// Development sign-in without GitHub (`FONTARIUM_DEV_LOGIN=1`). Never in production.
+    pub dev_login: bool,
+    /// Mark cookies `Secure` (`FONTARIUM_SECURE_COOKIES=true`); needed behind HTTPS.
+    pub secure_cookies: bool,
 }
 
 impl Config {
@@ -48,7 +66,37 @@ impl Config {
                 variable: "FONTARIUM_ADDRESS",
                 reason: error.to_string(),
             })?;
+        let flag = |name: &str| {
+            lookup(name).is_some_and(|value| matches!(value.as_str(), "1" | "true" | "yes"))
+        };
+        let github = match (lookup("GITHUB_CLIENT_ID"), lookup("GITHUB_CLIENT_SECRET")) {
+            (None, None) => None,
+            (Some(client_id), Some(client_secret)) => {
+                let base =
+                    lookup("FONTARIUM_PUBLIC_URL").unwrap_or_else(|| format!("http://{address}"));
+                Some(GitHubCredentials {
+                    client_id,
+                    client_secret,
+                    redirect_url: format!("{}/auth/github/callback", base.trim_end_matches('/')),
+                })
+            }
+            (Some(_), None) => {
+                return Err(ConfigError {
+                    variable: "GITHUB_CLIENT_SECRET",
+                    reason: "it is required when GITHUB_CLIENT_ID is set".into(),
+                });
+            }
+            (None, Some(_)) => {
+                return Err(ConfigError {
+                    variable: "GITHUB_CLIENT_ID",
+                    reason: "it is required when GITHUB_CLIENT_SECRET is set".into(),
+                });
+            }
+        };
         Ok(Self {
+            github,
+            dev_login: flag("FONTARIUM_DEV_LOGIN"),
+            secure_cookies: flag("FONTARIUM_SECURE_COOKIES"),
             address,
             data_dir: lookup("FONTARIUM_DATA_DIR").map_or_else(|| "data".into(), PathBuf::from),
             web_dir: lookup("FONTARIUM_WEB_DIR")

@@ -8,7 +8,9 @@ import './brand/brand.css';
 import './app/app.css';
 import { AppShell } from './app/AppShell';
 import { NAV_LINKS } from './app/navigation';
+import { createAccount } from './app/account';
 import { createThemeController } from './app/theme';
+import { useApi } from './features/share/context';
 import { FontLibraryProvider } from './features/library/context';
 import { Router } from './router';
 import { Loader } from './ui/Loader';
@@ -23,12 +25,17 @@ import { Loader } from './ui/Loader';
 function Shell(props: { children?: Element }) {
   const location = useLocation();
   const theme = createThemeController();
+  const account = createAccount(useApi());
   return (
     <AppShell
       links={NAV_LINKS}
       currentPath={location.pathname}
       theme={theme.theme()}
       onToggleTheme={theme.toggle}
+      account={account.state()}
+      onSignOut={() => {
+        void account.signOut();
+      }}
     >
       <FontLibraryProvider>{props.children}</FontLibraryProvider>
     </AppShell>

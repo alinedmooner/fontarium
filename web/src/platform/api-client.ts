@@ -1,4 +1,5 @@
 import type { FontResource } from './api/generated/FontResource';
+import type { Me } from './api/generated/Me';
 import type { ShareCreated } from './api/generated/ShareCreated';
 import type { SharedView } from './api/generated/SharedView';
 import type { ShareInput } from './api/generated/ShareInput';
@@ -31,6 +32,10 @@ export interface ApiClient {
   createShare: (input: ShareInput) => Promise<ShareCreated>;
   /** Opens a share link. */
   getShare: (slug: string) => Promise<SharedView>;
+  /** Who is signed in, and whether sign-in is offered. */
+  getMe: () => Promise<Me>;
+  /** Ends the session. */
+  signOut: () => Promise<void>;
 }
 
 /**
@@ -91,6 +96,12 @@ export function createFetchApiClient(
     },
     getShare(slug) {
       return request<SharedView>(`/api/shares/${encodeURIComponent(slug)}`);
+    },
+    getMe() {
+      return request<Me>('/api/me');
+    },
+    async signOut() {
+      await request<undefined>('/auth/logout', { method: 'POST' });
     },
   };
 }

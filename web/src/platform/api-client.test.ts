@@ -59,6 +59,22 @@ describe('createFetchApiClient', () => {
     });
   });
 
+  test('reads the account and signs out', async () => {
+    const fetcher = vi.fn<typeof fetch>((url) =>
+      url === '/api/me'
+        ? respond(200, {
+            user: { login: 'dev', name: null, avatarUrl: null },
+            signInAvailable: true,
+          })
+        : Promise.resolve(new Response(null, { status: 204 })),
+    );
+    const api = createFetchApiClient(fetcher);
+    expect((await api.getMe()).user?.login).toBe('dev');
+    await api.signOut();
+    expect(fetcher.mock.calls[1]![0]).toBe('/auth/logout');
+    expect(fetcher.mock.calls[1]![1]?.method).toBe('POST');
+  });
+
   test('reports an unreachable server plainly', async () => {
     const api = createFetchApiClient(() => Promise.reject(new TypeError('Failed to fetch')));
     await expect(api.getShare('s')).rejects.toMatchObject({

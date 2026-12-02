@@ -5,6 +5,7 @@ use std::sync::Arc;
 use sqlx::SqlitePool;
 
 use crate::Config;
+use crate::auth::{FakeProvider, GitHubProvider, OAuthProvider};
 use crate::blobs::{BlobStore, DiskBlobStore};
 use crate::repo::{FontRepo, ShareRepo};
 
@@ -19,6 +20,7 @@ struct Inner {
     db: SqlitePool,
     config: Config,
     blobs: Arc<dyn BlobStore>,
+    provider: Option<Arc<dyn OAuthProvider>>,
 }
 
 impl AppState {
@@ -31,9 +33,20 @@ impl AppState {
 
     /// Bundles the pool, configuration and a specific file store.
     pub fn with_blobs(db: SqlitePool, config: Config, blobs: Arc<dyn BlobStore>) -> Self {
+        let provider = sign_in_provider(&config);
         Self {
-            inner: Arc::new(Inner { db, config, blobs }),
+            inner: Arc::new(Inner {
+                db,
+                config,
+                blobs,
+                provider,
+            }),
         }
+    }
+
+    /// The sign-in provider, if sign-in is available.
+    pub fn provider(&self) -> Option<Arc<dyn OAuthProvider>> {
+        self.inner.provider.clone()
     }
 
     /// The file store.
@@ -60,4 +73,18 @@ impl AppState {
     pub fn config(&self) -> &Config {
         &self.inner.config
     }
+}
+
+/// Picks the sign-in provider: GitHub when configured, the development one
+/// when enabled, none otherwise.
+fn sign_in_provider(config: &Config) -> Option<Arc<dyn OAuthProvider>> {
+    if let Some(credentials) = &config.github {
+        match GitHubProvider::new(credentials.clone()) {
+            Ok(provider) => return Some(Arc::new(provider)),
+            Err(error) => tracing::error!(?error, "GitHub sign-in could not start"),
+        }
+    }
+    config
+        .dev_login
+        .then(|| Arc::new(FakeProvider) as Arc<dyn OAuthProvider>)
 }

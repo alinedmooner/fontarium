@@ -53,6 +53,21 @@ html {
   padding-left: var(--space-3);
 }
 
+.app-bar__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app-bar__user {
+  max-width: 16ch;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font: var(--type-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .app-footer {
   border-top: var(--hairline);
   color: var(--text-secondary);
@@ -108,6 +123,20 @@ html {
 
   .app-bar__nav::-webkit-scrollbar {
     display: none;
+  }
+
+  /* The account stays reachable; the name and long label give way to the nav. */
+  .app-bar__user {
+    display: none;
+  }
+
+  .app-bar__long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

@@ -19,6 +19,22 @@ pub enum ApiError {
         /// Readable explanation.
         message: String,
     },
+    /// The request is malformed or out of order.
+    #[error("{message}")]
+    BadRequest {
+        /// Stable machine-readable code.
+        code: &'static str,
+        /// Readable explanation.
+        message: String,
+    },
+    /// A feature is switched off on this server.
+    #[error("{message}")]
+    Unavailable {
+        /// Stable machine-readable code.
+        code: &'static str,
+        /// Readable explanation.
+        message: String,
+    },
     /// The request body is larger than allowed.
     #[error("{0}")]
     TooLarge(String),
@@ -51,6 +67,8 @@ impl ApiError {
         match self {
             Self::NotFound => (StatusCode::NOT_FOUND, "not-found"),
             Self::Unprocessable { code, .. } => (StatusCode::UNPROCESSABLE_ENTITY, code),
+            Self::BadRequest { code, .. } => (StatusCode::BAD_REQUEST, code),
+            Self::Unavailable { code, .. } => (StatusCode::SERVICE_UNAVAILABLE, code),
             Self::TooLarge(_) => (StatusCode::PAYLOAD_TOO_LARGE, "too-large"),
             Self::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal"),
         }
