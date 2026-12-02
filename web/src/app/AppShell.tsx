@@ -1,9 +1,11 @@
-import { Moon, Sun } from 'lucide';
+import { LogIn, Moon, Sun } from 'lucide';
 import type { Element } from 'solid-js';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 
 import { Wordmark } from '../brand/BrandMark';
-import { IconButton } from '../ui/Button';
+import { Button, IconButton } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import type { AccountState } from './account';
 import type { Theme } from './theme';
 
 /** One entry of the primary navigation. */
@@ -24,6 +26,10 @@ export interface AppShellProps {
   theme: Theme;
   /** Called when the user asks for the other theme. */
   onToggleTheme: () => void;
+  /** Who is signed in. */
+  account: AccountState;
+  /** Called when the user signs out. */
+  onSignOut: () => void;
   /** The page. It must render `<main id="main">` for the skip link. */
   children?: Element;
 }
@@ -38,6 +44,7 @@ export interface AppShellProps {
  * @param props - See {@link AppShellProps}.
  */
 export function AppShell(props: AppShellProps) {
+  const signedIn = () => (props.account.status === 'signed-in' ? props.account : undefined);
   return (
     <div class="app">
       <header class="app-bar">
@@ -61,6 +68,43 @@ export function AppShell(props: AppShellProps) {
               )}
             </For>
           </nav>
+          <div class="app-bar__account">
+            <Show
+              when={signedIn()}
+              fallback={
+                <Show when={props.account.status === 'signed-out' && props.account.signInAvailable}>
+                  <a
+                    class="al-btn al-btn--secondary al-btn--sm"
+                    href="/auth/github/login"
+                    rel="external"
+                    aria-label="Sign in with GitHub"
+                  >
+                    <Icon icon={LogIn} class="al-icon--lead" />
+                    <span class="al-btn__label" aria-hidden="true">
+                      Sign in<span class="app-bar__long"> with GitHub</span>
+                    </span>
+                  </a>
+                </Show>
+              }
+            >
+              {(account) => (
+                <>
+                  <span class="app-bar__user" title={account().login}>
+                    {account().name ?? account().login}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      props.onSignOut();
+                    }}
+                  >
+                    Sign out
+                  </Button>
+                </>
+              )}
+            </Show>
+          </div>
           <IconButton
             icon={props.theme === 'dark' ? Sun : Moon}
             label={props.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}

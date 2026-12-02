@@ -13,6 +13,8 @@ function fakeApi(): ApiClient & { uploaded: string[] } {
     }),
     createShare: vi.fn(() => Promise.resolve({ slug: 's1', url: '/p/s1' })),
     getShare: vi.fn(),
+    getMe: vi.fn(),
+    signOut: vi.fn(),
   };
 }
 
