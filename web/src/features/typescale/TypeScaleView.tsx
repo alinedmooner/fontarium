@@ -108,7 +108,7 @@ export function TypeScaleView(props: TypeScaleViewProps) {
               )}
             </For>
           </ol>
-          <CssExport css={scaleCss(steps())} />
+          <CssExport css={scaleCss(steps())} note="Use a step with font-size: var(--step-2);" />
         </div>
       )}
     </Show>
