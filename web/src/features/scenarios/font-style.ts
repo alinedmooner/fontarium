@@ -1,3 +1,4 @@
+import { featureSettings, variationSettings, type TypeSettings } from '../axes/settings';
 import type { FontEntry } from '../library/font-entry';
 
 /** How a role (heading or body) is set: which font and which settings. */
@@ -30,13 +31,20 @@ export function fontStack(family: string): string {
 }
 
 /**
- * The default style of a library font: no variation or feature overrides.
+ * The style of a library font, with the user's axis and feature settings
+ * when given.
  *
  * @param entry - A library font.
+ * @param settings - Its type settings, if any.
  * @returns Its style.
  */
-export function styleOf(entry: FontEntry): FontStyle {
-  return { family: entry.cssFamily };
+export function styleOf(entry: FontEntry, settings?: TypeSettings): FontStyle {
+  if (!settings) return { family: entry.cssFamily };
+  return {
+    family: entry.cssFamily,
+    variation: variationSettings(entry.info, settings),
+    features: featureSettings(settings),
+  };
 }
 
 /**

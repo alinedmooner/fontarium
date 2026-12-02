@@ -2,6 +2,7 @@ import { Title } from '@solidjs/meta';
 import { useSearchParams } from '@solidjs/router';
 import { Show } from 'solid-js';
 
+import { createTypeSettings } from '../features/axes/type-settings';
 import { useFontLibrary, useWorkspaceStore } from '../features/library/context';
 import { PreviewWorkbench } from '../features/scenarios/PreviewWorkbench';
 import { createSampleText } from '../features/scenarios/sample-text';
@@ -13,7 +14,9 @@ import { Loader } from '../ui/Loader';
  */
 export default function Preview() {
   const library = useFontLibrary();
-  const text = createSampleText(useWorkspaceStore());
+  const store = useWorkspaceStore();
+  const text = createSampleText(store);
+  const typeSettings = createTypeSettings(store);
   const [params, setParams] = useSearchParams<{ font: string; scenario: string }>();
 
   return (
@@ -28,6 +31,7 @@ export default function Preview() {
       <Show when={!library.restoring()} fallback={<Loader label="Restoring your library" />}>
         <PreviewWorkbench
           fonts={library.fonts}
+          typeSettings={typeSettings}
           fontId={params.font}
           scenarioId={params.scenario}
           text={text.value()}

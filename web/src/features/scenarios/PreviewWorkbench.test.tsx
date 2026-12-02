@@ -1,5 +1,8 @@
 import { fireEvent, render } from '@solidjs/testing-library';
+import { createRoot, flush } from 'solid-js';
 import { describe, expect, test, vi } from 'vitest';
+
+import { createTypeSettings } from '../axes/type-settings';
 
 import { createFontEntry } from '../library/font-entry';
 import { fontInfo } from '../library/test-fonts';
@@ -11,14 +14,22 @@ const fonts = ['Alpha', 'Beta'].map((family, index) =>
     id: `${family.toLowerCase()}000000000000`,
     fileName: `${family}.ttf`,
     size: 1,
-    info: fontInfo({ family, fullName: `${family} Regular` }),
+    info: fontInfo({
+      family,
+      fullName: `${family} Regular`,
+      isVariable: true,
+      axes: [{ tag: 'wght', name: 'Weight', min: 100, default: 400, max: 900, hidden: false }],
+      features: ['kern', 'ss01'],
+    }),
     addedAt: index,
   }),
 );
 
 function renderWorkbench(overrides: Partial<PreviewWorkbenchProps> = {}) {
+  const typeSettings = createRoot(() => createTypeSettings());
   const props: PreviewWorkbenchProps = {
     fonts,
+    typeSettings,
     fontId: undefined,
     scenarioId: undefined,
     text: DEFAULT_SAMPLE_TEXT,
@@ -67,5 +78,24 @@ describe('<PreviewWorkbench />', () => {
     const { getByRole, queryByRole } = renderWorkbench({ fonts: [] });
     expect(getByRole('link', { name: 'Add fonts in the library' })).toHaveAttribute('href', '/');
     expect(queryByRole('tablist')).toBeNull();
+  });
+});
+
+describe('<PreviewWorkbench /> type settings', () => {
+  test('moving an axis sets the variation on the preview', () => {
+    const { getByRole } = renderWorkbench();
+    fireEvent.input(getByRole('slider', { name: 'Weight' }), { target: { value: '650' } });
+    flush();
+    const stage = getByRole('region', { name: 'Hero preview' });
+    expect(stage.style.getPropertyValue('--fx-heading-variation')).toBe("'wght' 650");
+    expect(stage.style.getPropertyValue('--fx-body-variation')).toBe("'wght' 650");
+  });
+
+  test('switching a feature sets the feature settings on the preview', () => {
+    const { getByRole } = renderWorkbench();
+    fireEvent.click(getByRole('button', { name: 'Stylistic set 1' }));
+    flush();
+    const stage = getByRole('region', { name: 'Hero preview' });
+    expect(stage.style.getPropertyValue('--fx-body-features')).toBe("'ss01' 1");
   });
 });
