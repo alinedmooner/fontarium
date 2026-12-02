@@ -48,3 +48,7 @@
 .shared__empty {
   margin-top: var(--space-8);
 }
+
+.shared {
+  margin-top: var(--space-10);
+}

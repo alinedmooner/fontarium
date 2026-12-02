@@ -7,6 +7,8 @@ import { parseSelection, serialiseSelection } from '../features/compare/compare'
 import { CompareWorkbench } from '../features/compare/CompareWorkbench';
 import { useFontLibrary, useWorkspaceStore } from '../features/library/context';
 import { createSampleText } from '../features/scenarios/sample-text';
+import { useApi } from '../features/share/context';
+import { shareLink } from '../features/share/share';
 import { Loader } from '../ui/Loader';
 
 /**
@@ -19,6 +21,7 @@ export default function Compare() {
   const text = createSampleText(store);
   const typeSettings = createTypeSettings(store);
   const [params, setParams] = useSearchParams<{ fonts: string; scenario: string }>();
+  const api = useApi();
   const selected = () => {
     const ids = library.fonts.map((font) => font.id);
     return params.fonts === undefined ? ids.slice(0, 2) : parseSelection(params.fonts, ids);
@@ -46,6 +49,24 @@ export default function Compare() {
           onScenarioChange={(scenario) => {
             setParams({ scenario });
           }}
+          onShare={(fonts) =>
+            shareLink(
+              api,
+              { bytes: library.bytes, fileName: (id) => library.find(id)?.fileName },
+              {
+                kind: 'comparison',
+                scenario: params.scenario ?? 'hero',
+                text: text.value(),
+                fonts: fonts.map((font) => ({
+                  role: 'compared' as const,
+                  hash: font.id,
+                  variation: font.variation,
+                  features: font.features,
+                })),
+              },
+              window.location.origin,
+            )
+          }
         />
       </Show>
     </main>

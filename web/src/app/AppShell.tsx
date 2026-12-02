@@ -75,7 +75,7 @@ export function AppShell(props: AppShellProps) {
       <footer class="app-footer">
         <div class="al-container app-footer__inner">
           <span>Fontarium · a tool by Alined Labs.</span>
-          <span>Fonts you preview never leave your browser.</span>
+          <span>Fonts stay in your browser unless you share them.</span>
         </div>
       </footer>
     </div>

@@ -8,9 +8,20 @@ import type { FontEntry } from '../library/font-entry';
 import { SCENARIOS, scenarioById } from '../scenarios/registry';
 import type { SampleText } from '../scenarios/sample-text';
 import { Stage } from '../scenarios/Stage';
+import { ShareButton } from '../share/ShareButton';
 import { compareStyle, sharedAxes, toggleSelection } from './compare';
 import '../axes/axes.css';
 import './compare.css';
+
+/** A compared font and the style it is shown with. */
+export interface ComparedStyle {
+  /** Library id (content hash). */
+  id: string;
+  /** `font-variation-settings` value. */
+  variation: string;
+  /** `font-feature-settings` value. */
+  features: string;
+}
 
 /** Props for {@link CompareWorkbench}. */
 export interface CompareWorkbenchProps {
@@ -28,6 +39,11 @@ export interface CompareWorkbenchProps {
   onSelectionChange: (selected: string[]) => void;
   /** Asks for another scenario. */
   onScenarioChange: (id: string) => void;
+  /**
+   * Creates a private share link from the compared fonts' effective styles
+   * (own settings plus shared axes). The button shows only when given.
+   */
+  onShare?: (fonts: ComparedStyle[]) => Promise<string>;
 }
 
 /**
@@ -134,6 +150,28 @@ export function CompareWorkbench(props: CompareWorkbenchProps) {
           when={compared().length >= 2}
           fallback={<p class="muted compare__empty">Choose two or more fonts to compare.</p>}
         >
+          <Show when={props.onShare}>
+            {(onShare) => (
+              <ShareButton
+                onShare={() =>
+                  onShare()(
+                    compared().map((font) => {
+                      const style = compareStyle(
+                        font,
+                        props.typeSettings.of(font.id, font.info),
+                        shared(),
+                      );
+                      return {
+                        id: font.id,
+                        variation: style.variation ?? 'normal',
+                        features: style.features ?? 'normal',
+                      };
+                    }),
+                  )
+                }
+              />
+            )}
+          </Show>
           <ul class="compare__grid">
             <For each={compared()}>
               {(font) => {
