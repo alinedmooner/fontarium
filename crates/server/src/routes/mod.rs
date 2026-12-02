@@ -1,5 +1,6 @@
 //! HTTP routes.
 
+mod collections;
 mod files;
 mod fonts;
 mod health;
@@ -31,6 +32,18 @@ pub fn api() -> Router<AppState> {
         )
         .route("/fonts/{id}", get(fonts::get).delete(fonts::delete))
         .route("/fonts/{id}/download", get(fonts::download))
+        .route(
+            "/collections",
+            get(collections::list).post(collections::create),
+        )
+        .route(
+            "/collections/{id}",
+            axum::routing::patch(collections::rename).delete(collections::delete),
+        )
+        .route(
+            "/collections/{id}/fonts/{font_id}",
+            axum::routing::put(collections::add_font).delete(collections::remove_font),
+        )
         .route("/shares", axum::routing::post(shares::create))
         .route("/shares/{slug}", get(shares::get))
         .fallback(|| async { ApiError::NotFound })

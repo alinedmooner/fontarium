@@ -3,6 +3,7 @@
 
 pub mod auth;
 pub mod blobs;
+pub mod collections;
 mod config;
 pub mod db;
 mod error;

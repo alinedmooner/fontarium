@@ -27,6 +27,14 @@ pub enum ApiError {
         /// Readable explanation.
         message: String,
     },
+    /// The request needs a signed-in account.
+    #[error("{message}")]
+    Unauthorized {
+        /// Stable machine-readable code.
+        code: &'static str,
+        /// Readable explanation.
+        message: String,
+    },
     /// A feature is switched off on this server.
     #[error("{message}")]
     Unavailable {
@@ -68,6 +76,7 @@ impl ApiError {
             Self::NotFound => (StatusCode::NOT_FOUND, "not-found"),
             Self::Unprocessable { code, .. } => (StatusCode::UNPROCESSABLE_ENTITY, code),
             Self::BadRequest { code, .. } => (StatusCode::BAD_REQUEST, code),
+            Self::Unauthorized { code, .. } => (StatusCode::UNAUTHORIZED, code),
             Self::Unavailable { code, .. } => (StatusCode::SERVICE_UNAVAILABLE, code),
             Self::TooLarge(_) => (StatusCode::PAYLOAD_TOO_LARGE, "too-large"),
             Self::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal"),
