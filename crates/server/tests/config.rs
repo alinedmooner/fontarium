@@ -21,6 +21,32 @@ fn has_local_defaults() {
     assert_eq!(config.data_dir, PathBuf::from("data"));
     assert_eq!(config.web_dir, PathBuf::from("web/dist/client"));
     assert_eq!(config.database_path(), PathBuf::from("data/fontarium.db"));
+    assert_eq!(config.github, None);
+    assert!(!config.dev_login);
+    assert!(!config.secure_cookies);
+}
+
+#[test]
+fn reads_sign_in_settings() {
+    let config = from(&[
+        ("GITHUB_CLIENT_ID", "id"),
+        ("GITHUB_CLIENT_SECRET", "secret"),
+        ("FONTARIUM_PUBLIC_URL", "https://fontarium.test"),
+        ("FONTARIUM_DEV_LOGIN", "1"),
+        ("FONTARIUM_SECURE_COOKIES", "true"),
+    ])
+    .unwrap();
+    let github = config.github.unwrap();
+    assert_eq!(github.client_id, "id");
+    assert_eq!(github.redirect_url, "https://fontarium.test/auth/github/callback");
+    assert!(config.dev_login);
+    assert!(config.secure_cookies);
+}
+
+#[test]
+fn needs_both_github_credentials() {
+    let error = from(&[("GITHUB_CLIENT_ID", "id")]).unwrap_err();
+    assert!(error.to_string().contains("GITHUB_CLIENT_SECRET"));
 }
 
 #[test]

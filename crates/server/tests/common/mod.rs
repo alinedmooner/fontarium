@@ -17,6 +17,11 @@ pub struct TestApp {
 
 /// Builds the app over fresh temporary directories, with a fake web build.
 pub async fn spawn() -> TestApp {
+    spawn_with(true).await
+}
+
+/// Like [`spawn`], choosing whether the development sign-in is enabled.
+pub async fn spawn_with(dev_login: bool) -> TestApp {
     let data = tempfile::tempdir().unwrap();
     let web = tempfile::tempdir().unwrap();
     std::fs::write(
@@ -31,6 +36,9 @@ pub async fn spawn() -> TestApp {
         address: "127.0.0.1:0".parse().unwrap(),
         data_dir: data.path().to_path_buf(),
         web_dir: PathBuf::from(web.path()),
+        github: None,
+        dev_login,
+        secure_cookies: false,
     };
     let pool = db::connect(&config.database_path()).await.unwrap();
     let state = AppState::new(pool, config);
@@ -58,4 +66,13 @@ pub fn fixture(name: &str) -> Vec<u8> {
         env!("CARGO_MANIFEST_DIR")
     );
     std::fs::read(&path).unwrap_or_else(|error| panic!("{path}: {error}"))
+}
+
+/// Signs a visitor in through the development provider, following the
+/// redirects by hand, and returns the final response.
+pub async fn sign_in(server: &TestServer) -> axum_test::TestResponse {
+    let login = server.get("/auth/github/login").await;
+    login.assert_status_see_other();
+    let callback = login.header("location");
+    server.get(callback.to_str().unwrap()).await
 }
