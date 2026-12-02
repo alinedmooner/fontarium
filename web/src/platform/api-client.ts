@@ -5,6 +5,7 @@ import type { PublicFont } from './api/generated/PublicFont';
 import type { ShareCreated } from './api/generated/ShareCreated';
 import type { SharedView } from './api/generated/SharedView';
 import type { ShareInput } from './api/generated/ShareInput';
+import type { SubsetInput } from './api/generated/SubsetInput';
 
 /** A request to the Fontarium server failed. `message` is for the user. */
 export class ApiRequestError extends Error {
@@ -58,6 +59,8 @@ export interface ApiClient {
   unpublishFont: (id: string) => Promise<FontResource>;
   /** The public gallery. */
   listPublicFonts: () => Promise<PublicFont[]>;
+  /** A WOFF2 subset of one of the visitor's fonts. */
+  subsetFont: (id: string, input: SubsetInput) => Promise<Blob>;
 }
 
 /**
@@ -113,25 +116,32 @@ function collectionPath(id: string): string {
 export function createFetchApiClient(
   fetcher: typeof fetch = (input, init) => fetch(input, init),
 ): ApiClient {
-  const request = async <T>(url: string, init?: RequestInit): Promise<T> => {
+  /**
+   * Sends a request and returns the successful response; error envelopes and
+   * network failures become {@link ApiRequestError}s.
+   *
+   * @param url - Same-origin path.
+   * @param init - Fetch options.
+   * @returns The response, status 2xx.
+   */
+  const send = async (url: string, init?: RequestInit): Promise<Response> => {
     let response: Response;
     try {
       response = await fetcher(url, { credentials: 'same-origin', ...init });
     } catch {
       throw new ApiRequestError('offline', 'The Fontarium server could not be reached.', 0);
     }
+    if (response.ok) return response;
     const body: unknown = await response.json().catch(() => undefined);
-    if (!response.ok) {
-      if (isEnvelope(body)) {
-        throw new ApiRequestError(body.error.code, body.error.message, response.status);
-      }
-      throw new ApiRequestError(
-        'unexpected',
-        'The server answered with an error.',
-        response.status,
-      );
+    if (isEnvelope(body)) {
+      throw new ApiRequestError(body.error.code, body.error.message, response.status);
     }
-    return body as T;
+    throw new ApiRequestError('unexpected', 'The server answered with an error.', response.status);
+  };
+
+  const request = async <T>(url: string, init?: RequestInit): Promise<T> => {
+    const response = await send(url, init);
+    return (await response.json().catch(() => undefined)) as T;
   };
 
   return {
@@ -177,6 +187,10 @@ export function createFetchApiClient(
     },
     unpublishFont(id) {
       return request<FontResource>(`${fontPath(id)}/unpublish`, { method: 'POST' });
+    },
+    async subsetFont(id, input) {
+      const response = await send(`${fontPath(id)}/subset`, json('POST', input));
+      return response.blob();
     },
     listPublicFonts() {
       return request<PublicFont[]>('/api/public/fonts');
