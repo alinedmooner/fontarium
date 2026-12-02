@@ -121,6 +121,28 @@ describe('createFetchApiClient', () => {
     expect(fetcher.mock.calls[0]![1]?.body).toBe(JSON.stringify({ declareRights: true }));
   });
 
+  test('downloads a subset as a file', async () => {
+    const fetcher = vi.fn<typeof fetch>(() =>
+      Promise.resolve(new Response(new Uint8Array([119, 79, 70, 50]), { status: 200 })),
+    );
+    const api = createFetchApiClient(fetcher);
+    const file = await api.subsetFont('f1', { presets: ['latin'], text: 'ß' });
+    expect(file.size).toBe(4);
+    const [url, init] = fetcher.mock.calls[0]!;
+    expect(url).toBe('/api/fonts/f1/subset');
+    expect(init?.method).toBe('POST');
+    expect(init?.body).toBe(JSON.stringify({ presets: ['latin'], text: 'ß' }));
+  });
+
+  test('turns subset errors into coded errors', async () => {
+    const api = createFetchApiClient(() =>
+      respond(422, { error: { code: 'empty-subset', message: 'Choose something.' } }),
+    );
+    await expect(api.subsetFont('f1', { presets: [], text: '' })).rejects.toMatchObject({
+      code: 'empty-subset',
+    });
+  });
+
   test('reports an unreachable server plainly', async () => {
     const api = createFetchApiClient(() => Promise.reject(new TypeError('Failed to fetch')));
     await expect(api.getShare('s')).rejects.toMatchObject({
