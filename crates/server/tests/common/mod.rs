@@ -76,3 +76,14 @@ pub async fn sign_in(server: &TestServer) -> axum_test::TestResponse {
     let callback = login.header("location");
     server.get(callback.to_str().unwrap()).await
 }
+
+/// Signs a visitor in through the development provider as `login`.
+pub async fn sign_in_as(server: &TestServer, login: &str) -> axum_test::TestResponse {
+    let login_response = server.get("/auth/github/login").await;
+    let location = login_response.header("location");
+    let callback = location
+        .to_str()
+        .unwrap()
+        .replace("code=fake:dev", &format!("code=fake:{login}"));
+    server.get(&callback).await
+}

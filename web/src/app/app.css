@@ -105,6 +105,12 @@ html {
   text-wrap: pretty;
 }
 
+.page-section {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+}
+
 .muted {
   color: var(--text-secondary);
 }

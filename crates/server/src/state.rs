@@ -7,6 +7,7 @@ use sqlx::SqlitePool;
 use crate::Config;
 use crate::auth::{FakeProvider, GitHubProvider, OAuthProvider};
 use crate::blobs::{BlobStore, DiskBlobStore};
+use crate::collections::CollectionRepo;
 use crate::repo::{FontRepo, ShareRepo};
 
 /// What every handler can reach: the database and the configuration.
@@ -57,6 +58,11 @@ impl AppState {
     /// The fonts repository.
     pub fn fonts(&self) -> FontRepo {
         FontRepo::new(self.inner.db.clone())
+    }
+
+    /// The collections repository.
+    pub fn collections(&self) -> CollectionRepo {
+        CollectionRepo::new(self.inner.db.clone())
     }
 
     /// The shares repository.

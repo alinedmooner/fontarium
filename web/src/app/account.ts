@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js';
-import { createSignal } from 'solid-js';
+import { createContext, createSignal, useContext } from 'solid-js';
 
 import type { ApiClient } from '../platform/api-client';
 
@@ -59,4 +59,20 @@ export function createAccount(api: ApiClient): AccountController {
       setState({ status: 'signed-out', signInAvailable });
     },
   };
+}
+
+/** The account, shared with routes. */
+export const AccountContext = createContext<AccountController>({
+  state: () => ({ status: 'signed-out', signInAvailable: false }),
+  loaded: Promise.resolve(),
+  signOut: () => Promise.resolve(),
+});
+
+/**
+ * Reads the account from context.
+ *
+ * @returns The account controller.
+ */
+export function useAccount(): AccountController {
+  return useContext(AccountContext);
 }

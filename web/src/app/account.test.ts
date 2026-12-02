@@ -2,13 +2,12 @@ import { createRoot, flush } from 'solid-js';
 import { describe, expect, test, vi } from 'vitest';
 
 import type { ApiClient } from '../platform/api-client';
+import { createFakeApi } from '../platform/fake-api';
 import { createAccount } from './account';
 
 function api(me: Awaited<ReturnType<ApiClient['getMe']>> | Error): ApiClient {
   return {
-    uploadFont: vi.fn(),
-    createShare: vi.fn(),
-    getShare: vi.fn(),
+    ...createFakeApi(),
     getMe: vi.fn(() => (me instanceof Error ? Promise.reject(me) : Promise.resolve(me))),
     signOut: vi.fn(() => Promise.resolve()),
   };

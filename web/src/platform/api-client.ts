@@ -1,3 +1,4 @@
+import type { CollectionResource } from './api/generated/CollectionResource';
 import type { FontResource } from './api/generated/FontResource';
 import type { Me } from './api/generated/Me';
 import type { ShareCreated } from './api/generated/ShareCreated';
@@ -36,6 +37,20 @@ export interface ApiClient {
   getMe: () => Promise<Me>;
   /** Ends the session. */
   signOut: () => Promise<void>;
+  /** The visitor's fonts on the server. */
+  listFonts: () => Promise<FontResource[]>;
+  /** The account's collections. */
+  listCollections: () => Promise<CollectionResource[]>;
+  /** Creates an empty collection. */
+  createCollection: (name: string) => Promise<CollectionResource>;
+  /** Renames a collection. */
+  renameCollection: (id: string, name: string) => Promise<CollectionResource>;
+  /** Deletes a collection. */
+  deleteCollection: (id: string) => Promise<void>;
+  /** Adds a server font to a collection. */
+  addToCollection: (id: string, fontId: string) => Promise<void>;
+  /** Takes a server font out of a collection. */
+  removeFromCollection: (id: string, fontId: string) => Promise<void>;
 }
 
 /**
@@ -48,6 +63,27 @@ function isEnvelope(body: unknown): body is { error: { code: string; message: st
   if (typeof body !== 'object' || body === null || !('error' in body)) return false;
   const { error } = body;
   return typeof error === 'object' && error !== null && 'code' in error && 'message' in error;
+}
+
+/**
+ * Request options for a JSON body.
+ *
+ * @param method - HTTP method.
+ * @param body - Value to send.
+ * @returns Fetch options.
+ */
+function json(method: string, body: unknown): RequestInit {
+  return { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+}
+
+/**
+ * Path of one collection.
+ *
+ * @param id - Collection id.
+ * @returns The path.
+ */
+function collectionPath(id: string): string {
+  return `/api/collections/${encodeURIComponent(id)}`;
 }
 
 /**
@@ -88,11 +124,7 @@ export function createFetchApiClient(
       return request<FontResource>('/api/fonts', { method: 'POST', body: form });
     },
     createShare(input) {
-      return request<ShareCreated>('/api/shares', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(input),
-      });
+      return request<ShareCreated>('/api/shares', json('POST', input));
     },
     getShare(slug) {
       return request<SharedView>(`/api/shares/${encodeURIComponent(slug)}`);
@@ -102,6 +134,31 @@ export function createFetchApiClient(
     },
     async signOut() {
       await request<undefined>('/auth/logout', { method: 'POST' });
+    },
+    listFonts() {
+      return request<FontResource[]>('/api/fonts');
+    },
+    listCollections() {
+      return request<CollectionResource[]>('/api/collections');
+    },
+    createCollection(name) {
+      return request<CollectionResource>('/api/collections', json('POST', { name }));
+    },
+    renameCollection(id, name) {
+      return request<CollectionResource>(collectionPath(id), json('PATCH', { name }));
+    },
+    async deleteCollection(id) {
+      await request<undefined>(collectionPath(id), { method: 'DELETE' });
+    },
+    async addToCollection(id, fontId) {
+      await request<undefined>(`${collectionPath(id)}/fonts/${encodeURIComponent(fontId)}`, {
+        method: 'PUT',
+      });
+    },
+    async removeFromCollection(id, fontId) {
+      await request<undefined>(`${collectionPath(id)}/fonts/${encodeURIComponent(fontId)}`, {
+        method: 'DELETE',
+      });
     },
   };
 }
