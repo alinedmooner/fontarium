@@ -1,0 +1,2 @@
+//! Binary (pending).
+fn main() {}

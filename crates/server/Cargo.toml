@@ -1,0 +1,36 @@
+[package]
+name = "server"
+version = "0.1.0"
+description = "Fontarium server: serves the web app and the JSON API, stores fonts in SQLite and on disk."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "fontarium"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+ts-rs = { workspace = true, optional = true }
+
+[dev-dependencies]
+axum-test.workspace = true
+tempfile.workspace = true
+
+[features]
+# Exports TypeScript declarations of the API types on `cargo test --features ts`.
+ts = ["dep:ts-rs"]
+
+[lints]
+workspace = true
