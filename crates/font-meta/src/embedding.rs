@@ -3,10 +3,10 @@
 //! `fsType` describes how a font may be embedded in documents. It is not a web
 //! licence: a commercial font with `fsType` 0 may still forbid redistribution.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// The usage permission encoded in bits 0–3 of `fsType`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub enum EmbeddingPermission {

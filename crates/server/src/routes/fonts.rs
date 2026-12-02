@@ -10,6 +10,7 @@ use font_pipeline::{ContentHash, ProcessedFont, Upload};
 use serde::Serialize;
 
 use crate::blobs::BlobKind;
+use crate::licensing::PublishRequest;
 use crate::owner::Owner;
 use crate::repo::{Deleted, FontRow, Inserted, NewFont};
 use crate::{ApiError, AppState};
@@ -126,7 +127,11 @@ pub async fn upload(
 ) -> Result<impl IntoResponse, ApiError> {
     let (file_name, bytes) = read_file(multipart).await?;
     let repo = state.fonts();
-    if let Some(existing) = repo.find_by_hash(&owner, &ContentHash::of(&bytes)).await? {
+    let hash = ContentHash::of(&bytes);
+    if repo.is_blocked(&hash).await? {
+        return Err(ApiError::Blocked);
+    }
+    if let Some(existing) = repo.find_by_hash(&owner, &hash).await? {
         return Ok((StatusCode::OK, Json(FontResource::try_from(existing)?)));
     }
 
@@ -266,4 +271,128 @@ pub async fn download(
         bytes,
     )
         .into_response())
+}
+
+/// Body of `POST /api/fonts/{id}/publish`.
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(
+    feature = "ts",
+    derive(ts_rs::TS),
+    ts(export, export_to = "../../api/generated/")
+)]
+pub struct PublishInput {
+    /// The owner declares the right to redistribute the font.
+    #[serde(default)]
+    pub declare_rights: bool,
+}
+
+/// The parts of the stored metadata the publish policy reads.
+#[derive(serde::Deserialize)]
+struct PolicyInfo {
+    license: PolicyLicense,
+    embedding: PolicyEmbedding,
+}
+
+#[derive(serde::Deserialize)]
+struct PolicyLicense {
+    kind: font_meta::LicenseKind,
+}
+
+#[derive(serde::Deserialize)]
+struct PolicyEmbedding {
+    permission: font_meta::EmbeddingPermission,
+}
+
+/// The account owner of a request, or a 401 for anonymous visitors.
+fn account(owner: Owner) -> Result<String, ApiError> {
+    if owner.0.starts_with("user:") {
+        Ok(owner.0)
+    } else {
+        Err(ApiError::Unauthorized {
+            code: "sign-in-required",
+            message: "Sign in to publish fonts.".into(),
+        })
+    }
+}
+
+/// `POST /api/fonts/{id}/publish`: puts one of the account's fonts in the
+/// public gallery, if the licence policy allows it.
+pub async fn publish(
+    State(state): State<AppState>,
+    owner: Owner,
+    Path(id): Path<String>,
+    Json(input): Json<PublishInput>,
+) -> Result<Json<FontResource>, ApiError> {
+    let owner = account(owner)?;
+    let repo = state.fonts();
+    let row = repo.get(&owner, &id).await?.ok_or(ApiError::NotFound)?;
+    let info: PolicyInfo = serde_json::from_str(&row.info_json).map_err(anyhow::Error::from)?;
+    let hash = ContentHash::parse(&row.sha256).ok_or(ApiError::NotFound)?;
+    state.license_policy().decide(&PublishRequest {
+        license: info.license.kind,
+        embedding: info.embedding.permission,
+        rights_declared: input.declare_rights,
+        blocked: repo.is_blocked(&hash).await?,
+    })?;
+    let declared_by =
+        (input.declare_rights && !info.license.kind.is_free()).then_some(owner.as_str());
+    repo.set_visibility(&owner, &id, "public", declared_by)
+        .await?;
+    let row = repo.get(&owner, &id).await?.ok_or(ApiError::NotFound)?;
+    Ok(Json(FontResource::try_from(row)?))
+}
+
+/// `POST /api/fonts/{id}/unpublish`: makes one of the account's fonts private.
+pub async fn unpublish(
+    State(state): State<AppState>,
+    owner: Owner,
+    Path(id): Path<String>,
+) -> Result<Json<FontResource>, ApiError> {
+    let owner = account(owner)?;
+    let repo = state.fonts();
+    if !repo.set_visibility(&owner, &id, "private", None).await? {
+        return Err(ApiError::NotFound);
+    }
+    let row = repo.get(&owner, &id).await?.ok_or(ApiError::NotFound)?;
+    Ok(Json(FontResource::try_from(row)?))
+}
+
+/// A published font as the gallery shows it: what is needed to render it and
+/// its licence, nothing about who uploaded it, and no download.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(
+    feature = "ts",
+    derive(ts_rs::TS),
+    ts(export, export_to = "../../api/generated/")
+)]
+pub struct PublicFont {
+    /// Font id.
+    pub id: String,
+    /// Family name.
+    pub family: String,
+    /// Style name.
+    pub style: String,
+    /// Detected licence.
+    pub license: font_meta::LicenseKind,
+    /// Where to load the WOFF2 from, for rendering.
+    pub woff2_url: String,
+}
+
+/// `GET /api/public/fonts`: the gallery, newest first.
+pub async fn gallery(State(state): State<AppState>) -> Result<Json<Vec<PublicFont>>, ApiError> {
+    let rows = state.fonts().public().await?;
+    let mut fonts = Vec::with_capacity(rows.len());
+    for row in rows {
+        let info: PolicyInfo = serde_json::from_str(&row.info_json).map_err(anyhow::Error::from)?;
+        fonts.push(PublicFont {
+            woff2_url: format!("/files/{}.woff2", row.sha256),
+            id: row.id,
+            family: row.family,
+            style: row.style,
+            license: info.license.kind,
+        });
+    }
+    Ok(Json(fonts))
 }

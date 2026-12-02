@@ -1,0 +1,59 @@
+/*
+ * Publish panel and public gallery. Semantic tokens only.
+ */
+
+.publish {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: 640px;
+}
+
+.publish__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--type-body);
+}
+
+.publish__note {
+  margin: 0;
+  font: var(--type-body-sm);
+}
+
+.gallery {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-hairline);
+  list-style: none;
+}
+
+.gallery__item {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-6);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.gallery__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.gallery__name {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--text-secondary);
+}
+
+.gallery__specimen {
+  margin: 0;
+  font: var(--type-h3);
+  font-weight: var(--weight-regular);
+  overflow-wrap: anywhere;
+  font-synthesis: none;
+}

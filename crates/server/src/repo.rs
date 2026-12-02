@@ -202,6 +202,70 @@ impl FontRepo {
         })
     }
 
+    /// Sets a font's visibility, recording who declared the right to
+    /// redistribute it. Returns whether the owner has that font.
+    pub async fn set_visibility(
+        &self,
+        owner: &str,
+        id: &str,
+        visibility: &str,
+        declared_by: Option<&str>,
+    ) -> sqlx::Result<bool> {
+        let done = sqlx::query(
+            "UPDATE fonts SET visibility = ?, \
+             rights_declared_by = COALESCE(?, rights_declared_by), \
+             rights_declared_at = CASE WHEN ? IS NULL THEN rights_declared_at \
+                 ELSE strftime('%Y-%m-%dT%H:%M:%fZ', 'now') END \
+             WHERE owner = ? AND id = ?",
+        )
+        .bind(visibility)
+        .bind(declared_by)
+        .bind(declared_by)
+        .bind(owner)
+        .bind(id)
+        .execute(&self.db)
+        .await?;
+        Ok(done.rows_affected() == 1)
+    }
+
+    /// Published fonts, newest first.
+    pub async fn public(&self) -> sqlx::Result<Vec<FontRow>> {
+        sqlx::query_as(select_font!(
+            "WHERE f.visibility = 'public' ORDER BY f.created_at DESC, f.rowid DESC"
+        ))
+        .fetch_all(&self.db)
+        .await
+    }
+
+    /// Takes a file down: it can no longer be uploaded or published, and
+    /// every font using it becomes private.
+    pub async fn block(&self, hash: &ContentHash, reason: &str) -> sqlx::Result<()> {
+        let mut tx = self.db.begin().await?;
+        sqlx::query(
+            "INSERT INTO blocked_hashes (sha256, reason, created_at) \
+             VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) \
+             ON CONFLICT (sha256) DO UPDATE SET reason = excluded.reason",
+        )
+        .bind(hash.as_str())
+        .bind(reason)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query("UPDATE fonts SET visibility = 'private' WHERE sha256 = ?")
+            .bind(hash.as_str())
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await
+    }
+
+    /// Whether a file was taken down.
+    pub async fn is_blocked(&self, hash: &ContentHash) -> sqlx::Result<bool> {
+        let found: Option<(i64,)> = sqlx::query_as("SELECT 1 FROM blocked_hashes WHERE sha256 = ?")
+            .bind(hash.as_str())
+            .fetch_optional(&self.db)
+            .await?;
+        Ok(found.is_some())
+    }
+
     /// Moves everything an anonymous browser owns to an account: fonts the
     /// account does not have yet, and shares. Fonts the account already has
     /// are dropped from the anonymous owner. One transaction.

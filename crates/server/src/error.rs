@@ -35,6 +35,9 @@ pub enum ApiError {
         /// Readable explanation.
         message: String,
     },
+    /// The file was taken down.
+    #[error("This font was taken down and cannot be uploaded.")]
+    Blocked,
     /// A feature is switched off on this server.
     #[error("{message}")]
     Unavailable {
@@ -77,6 +80,7 @@ impl ApiError {
             Self::Unprocessable { code, .. } => (StatusCode::UNPROCESSABLE_ENTITY, code),
             Self::BadRequest { code, .. } => (StatusCode::BAD_REQUEST, code),
             Self::Unauthorized { code, .. } => (StatusCode::UNAUTHORIZED, code),
+            Self::Blocked => (StatusCode::UNAVAILABLE_FOR_LEGAL_REASONS, "blocked"),
             Self::Unavailable { code, .. } => (StatusCode::SERVICE_UNAVAILABLE, code),
             Self::TooLarge(_) => (StatusCode::PAYLOAD_TOO_LARGE, "too-large"),
             Self::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal"),
@@ -92,6 +96,15 @@ impl From<font_pipeline::PipelineError> for ApiError {
                 code: error.code(),
                 message: error.to_string(),
             },
+        }
+    }
+}
+
+impl From<crate::licensing::Refusal> for ApiError {
+    fn from(refusal: crate::licensing::Refusal) -> Self {
+        Self::Unprocessable {
+            code: refusal.code(),
+            message: refusal.to_string(),
         }
     }
 }

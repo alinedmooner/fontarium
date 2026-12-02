@@ -1,12 +1,12 @@
 //! Licence information from the `name` table (IDs 13 and 14).
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// The licence family detected from the licence text and URL.
 ///
 /// Detection is a hint for the user and for the publish flow; it is not legal
 /// advice, and a font without a recognised free licence stays private.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
 pub enum LicenseKind {
