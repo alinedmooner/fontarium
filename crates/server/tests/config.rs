@@ -32,7 +32,10 @@ fn reads_overrides() {
     ])
     .unwrap();
     assert_eq!(config.address.to_string(), "0.0.0.0:8080");
-    assert_eq!(config.database_path(), PathBuf::from("/srv/fontarium/fontarium.db"));
+    assert_eq!(
+        config.database_path(),
+        PathBuf::from("/srv/fontarium/fontarium.db")
+    );
     assert_eq!(config.web_dir, PathBuf::from("/srv/web"));
 }
 

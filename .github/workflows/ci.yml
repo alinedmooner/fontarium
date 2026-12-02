@@ -32,7 +32,7 @@ jobs:
       - name: Test
         run: cargo test --workspace --all-features
       - name: Generated TypeScript types are up to date
-        run: git diff --exit-code -- web/src/platform/font-meta/generated
+        run: git diff --exit-code -- web/src/platform/font-meta/generated web/src/platform/api/generated
 
   web:
     name: Web

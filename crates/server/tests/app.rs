@@ -36,7 +36,10 @@ async fn client_routes_fall_back_to_the_web_app() {
     for path in ["/compare", "/fonts/abc", "/pairings?heading=x"] {
         let response = app.server.get(path).await;
         response.assert_status_ok();
-        assert!(response.text().contains("<title>Fontarium</title>"), "{path}");
+        assert!(
+            response.text().contains("<title>Fontarium</title>"),
+            "{path}"
+        );
     }
 }
 
@@ -61,9 +64,18 @@ async fn the_app_shell_is_never_cached() {
 #[tokio::test]
 async fn every_response_forbids_content_sniffing() {
     let app = common::spawn().await;
-    for path in ["/", "/api/health", "/api/nothing-here", "/assets/app-1234.js"] {
+    for path in [
+        "/",
+        "/api/health",
+        "/api/nothing-here",
+        "/assets/app-1234.js",
+    ] {
         let response = app.server.get(path).await;
-        assert_eq!(response.header("x-content-type-options"), "nosniff", "{path}");
+        assert_eq!(
+            response.header("x-content-type-options"),
+            "nosniff",
+            "{path}"
+        );
     }
 }
 

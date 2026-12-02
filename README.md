@@ -32,6 +32,7 @@ pnpm test       # unit and component tests in a real Chromium
 pnpm lint
 pnpm typecheck
 pnpm build
+pnpm start      # build everything and run the server on http://localhost:3000
 pnpm test:rust  # Rust tests
 pnpm lint:rust  # rustfmt and clippy
 pnpm gen:types  # regenerate TypeScript types from the Rust structs

@@ -18,6 +18,7 @@ export default defineConfig(
       'dist/**',
       'src/platform/font-meta/wasm/**',
       'src/platform/font-meta/generated/**',
+      'src/platform/api/generated/**',
       'src/design-system/**',
       'file-routes.d.ts',
     ],

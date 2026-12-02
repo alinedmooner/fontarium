@@ -19,8 +19,11 @@ pub struct TestApp {
 pub async fn spawn() -> TestApp {
     let data = tempfile::tempdir().unwrap();
     let web = tempfile::tempdir().unwrap();
-    std::fs::write(web.path().join("index.html"), "<!doctype html><title>Fontarium</title>")
-        .unwrap();
+    std::fs::write(
+        web.path().join("index.html"),
+        "<!doctype html><title>Fontarium</title>",
+    )
+    .unwrap();
     std::fs::create_dir(web.path().join("assets")).unwrap();
     std::fs::write(web.path().join("assets/app-1234.js"), "console.log('app')").unwrap();
 
@@ -32,5 +35,10 @@ pub async fn spawn() -> TestApp {
     let pool = db::connect(&config.database_path()).await.unwrap();
     let state = AppState::new(pool, config);
     let server = TestServer::new(app(state.clone()));
-    TestApp { server, state, data, web }
+    TestApp {
+        server,
+        state,
+        data,
+        web,
+    }
 }
