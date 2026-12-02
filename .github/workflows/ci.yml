@@ -67,6 +67,8 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Route types are up to date
+        run: git diff --exit-code -- web/file-routes.d.ts
 
   commits:
     name: Conventional commits

@@ -94,6 +94,23 @@ html {
   color: var(--text-secondary);
 }
 
+@media (max-width: 560px) {
+  /* Keep the mark, drop the name, and let the links scroll sideways. */
+  .app-brand .fx-wordmark__name {
+    display: none;
+  }
+
+  .app-bar__nav {
+    gap: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .app-bar__nav::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .app-bar__inner {
     gap: var(--space-4);

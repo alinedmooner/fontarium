@@ -29,7 +29,7 @@ export function Cards(props: ScenarioProps) {
             <span class="sc-eyebrow">{card.eyebrow}</span>
             <p class="sc-card__title sc-heading">{card.title}</p>
             <p class="sc-card__body sc-body">{card.body}</p>
-            <span class="sc-card__meta sc-body">Read more about it</span>
+            <span class="sc-card__meta sc-accent">Read more about it</span>
           </div>
         )}
       </For>

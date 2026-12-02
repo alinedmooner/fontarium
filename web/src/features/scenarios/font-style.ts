@@ -11,12 +11,14 @@ export interface FontStyle {
   features?: string;
 }
 
-/** The two roles every scenario sets type for. */
+/** The roles every scenario sets type for. */
 export interface StageFonts {
   /** Headlines and titles. */
   heading: FontStyle;
-  /** Paragraphs, labels and small print. */
+  /** Paragraphs and small print. */
   body: FontStyle;
+  /** Eyebrows, buttons, meta lines and numerals. Defaults to the body font. */
+  accent?: FontStyle;
 }
 
 /**
@@ -56,8 +58,8 @@ export function styleOf(entry: FontEntry, settings?: TypeSettings): FontStyle {
  */
 export function stageStyle(fonts: StageFonts): Record<string, string> {
   const style: Record<string, string> = {};
-  for (const role of ['heading', 'body'] as const) {
-    const font = fonts[role];
+  const roles = { heading: fonts.heading, body: fonts.body, accent: fonts.accent ?? fonts.body };
+  for (const [role, font] of Object.entries(roles)) {
     style[`--fx-${role}-family`] = fontStack(font.family);
     style[`--fx-${role}-variation`] = font.variation ?? 'normal';
     style[`--fx-${role}-features`] = font.features ?? 'normal';

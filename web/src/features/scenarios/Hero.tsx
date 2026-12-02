@@ -12,8 +12,8 @@ export function Hero(props: ScenarioProps) {
       <p class="sc-hero__title sc-heading">{props.text.headline}</p>
       <p class="sc-hero__lead sc-body">{props.text.paragraph}</p>
       <div class="sc-hero__actions">
-        <span class="sc-button sc-button--primary sc-body">Read the issue</span>
-        <span class="sc-button sc-body">See the archive</span>
+        <span class="sc-button sc-button--primary sc-accent">Read the issue</span>
+        <span class="sc-button sc-accent">See the archive</span>
       </div>
     </div>
   );
