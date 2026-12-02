@@ -13,6 +13,8 @@ export interface StageProps {
   fonts: StageFonts;
   /** Sample text. */
   text: SampleText;
+  /** Accessible name; defaults to "<scenario> preview". */
+  label?: string;
 }
 
 /**
@@ -26,7 +28,7 @@ export function Stage(props: StageProps) {
   return (
     <section
       class="stage"
-      aria-label={`${props.scenario.label} preview`}
+      aria-label={props.label ?? `${props.scenario.label} preview`}
       style={stageStyle(props.fonts)}
     >
       <Layout text={props.text} />
