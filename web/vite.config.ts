@@ -28,6 +28,8 @@ export default defineConfig({
     globals: false,
     setupFiles: ['./vitest-setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    // Playwright runs the end-to-end specs against the real server.
+    exclude: ['e2e/**', 'node_modules/**'],
     browser: {
       enabled: true,
       provider: playwright(),

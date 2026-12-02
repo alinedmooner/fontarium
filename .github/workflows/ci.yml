@@ -70,6 +70,37 @@ jobs:
       - name: Route types are up to date
         run: git diff --exit-code -- web/file-routes.d.ts
 
+  e2e:
+    name: E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        working-directory: web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build and run the end-to-end tests
+        run: pnpm test:e2e
+      - name: Keep traces of failures
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-traces
+          path: web/test-results/
+          retention-days: 7
+
   commits:
     name: Conventional commits
     if: github.event_name == 'pull_request'
