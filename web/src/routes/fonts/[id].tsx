@@ -10,9 +10,13 @@ import { PublishPanel } from '../../features/licensing/PublishPanel';
 import { createPublishing } from '../../features/licensing/use-publishing';
 import { useApi } from '../../features/share/context';
 import { SubsetPanel } from '../../features/subset/SubsetPanel';
+import { CssExport } from '../../features/export-css/CssExport';
+import { exportCss } from '../../features/export-css/css';
+import { createTypeSettings } from '../../features/axes/type-settings';
+import { styleOf } from '../../features/scenarios/font-style';
+import { useFontLibrary, useWorkspaceStore } from '../../features/library/context';
 import { downloadSubset, saveFile } from '../../features/subset/subset';
 
-import { useFontLibrary } from '../../features/library/context';
 import { FontDetails } from '../../features/library/FontDetails';
 import { Loader } from '../../ui/Loader';
 import { SectionHeader } from '../../ui/SectionHeader';
@@ -29,6 +33,7 @@ export default function FontPage(props: RouteProps<'/fonts/:id'>) {
   const account = useAccount();
   const collections = useCollections();
   const api = useApi();
+  const typeSettings = createTypeSettings(useWorkspaceStore());
   const publishing = createPublishing(api, () => props.params.id);
   const [subsetBusy, setSubsetBusy] = createSignal(false);
   const [subsetSize, setSubsetSize] = createSignal<number>();
@@ -96,6 +101,26 @@ export default function FontPage(props: RouteProps<'/fonts/:id'>) {
                     </p>
                   )}
                 </Show>
+              </SectionHeader>
+              <SectionHeader
+                label="Export"
+                title="CSS."
+                description="An @font-face rule and a class with your axis and feature settings."
+                hairline
+              >
+                <CssExport
+                  css={(() => {
+                    const style = styleOf(entry(), typeSettings.of(entry().id, entry().info));
+                    return exportCss([
+                      {
+                        role: 'text',
+                        info: entry().info,
+                        variation: style.variation,
+                        features: style.features,
+                      },
+                    ]);
+                  })()}
+                />
               </SectionHeader>
             </div>
             <Show when={account.state().status === 'signed-in' && !collections.loading()}>
