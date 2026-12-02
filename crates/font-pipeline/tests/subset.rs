@@ -39,13 +39,7 @@ fn a_latin_subset_is_smaller_and_keeps_only_latin() {
         latin.woff2.len(),
         font.woff2.len()
     );
-    let blocks: Vec<_> = latin
-        .info
-        .coverage
-        .blocks
-        .iter()
-        .map(|b| b.name)
-        .collect();
+    let blocks: Vec<_> = latin.info.coverage.blocks.iter().map(|b| b.name).collect();
     assert!(blocks.contains(&"Basic Latin"));
     assert_eq!(latin.info.coverage.blocks[0].covered, 95);
     // The latin range keeps only ı, Œ and œ from Latin Extended-A.
@@ -80,13 +74,7 @@ fn custom_text_keeps_just_those_characters() {
 fn presets_and_text_combine() {
     let font = processed("quicksand-regular.ttf");
     let both = subset(&font.sfnt, &request(&[UnicodePreset::Latin], "Ă")).unwrap();
-    let blocks: Vec<_> = both
-        .info
-        .coverage
-        .blocks
-        .iter()
-        .map(|b| b.name)
-        .collect();
+    let blocks: Vec<_> = both.info.coverage.blocks.iter().map(|b| b.name).collect();
     assert!(blocks.contains(&"Latin Extended-A"), "{blocks:?}");
 }
 

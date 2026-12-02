@@ -226,7 +226,7 @@ pub async fn delete(
 }
 
 /// Keeps a download file name to letters, digits and dashes.
-fn download_name(family: &str, style: &str) -> String {
+pub(crate) fn download_name(family: &str, style: &str) -> String {
     let clean = |value: &str| -> String {
         value
             .split_whitespace()
