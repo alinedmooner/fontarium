@@ -3,25 +3,35 @@ import { captureArtifact, expectNoDiagnostics } from '@solidjs/diagnostics';
 import { describe, expect, test, vi } from 'vitest';
 
 import { AppShell } from './AppShell';
+import type { AccountState } from './account';
 
 const links = [
   { href: '/', label: 'Library' },
   { href: '/compare', label: 'Compare' },
 ];
 
-function renderShell(overrides: { currentPath?: string; theme?: 'light' | 'dark' } = {}) {
+function renderShell(
+  overrides: {
+    currentPath?: string;
+    theme?: 'light' | 'dark';
+    account?: AccountState;
+  } = {},
+) {
   const onToggleTheme = vi.fn();
+  const onSignOut = vi.fn();
   const result = render(() => (
     <AppShell
       links={links}
       currentPath={overrides.currentPath ?? '/'}
       theme={overrides.theme ?? 'light'}
       onToggleTheme={onToggleTheme}
+      account={overrides.account ?? { status: 'signed-out', signInAvailable: true }}
+      onSignOut={onSignOut}
     >
       <main id="main">Content</main>
     </AppShell>
   ));
-  return { ...result, onToggleTheme };
+  return { ...result, onToggleTheme, onSignOut };
 }
 
 describe('<AppShell />', () => {
@@ -59,6 +69,30 @@ describe('<AppShell />', () => {
     expect(getByText('Content')).toBeInTheDocument();
     expect(getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
     expect(getByRole('contentinfo')).toHaveTextContent('Alined Labs');
+  });
+
+  test('offers sign-in when the server has it', () => {
+    const { getByRole } = renderShell();
+    expect(getByRole('link', { name: 'Sign in with GitHub' })).toHaveAttribute(
+      'href',
+      '/auth/github/login',
+    );
+  });
+
+  test('hides sign-in when the server has none', () => {
+    const { queryByRole } = renderShell({
+      account: { status: 'signed-out', signInAvailable: false },
+    });
+    expect(queryByRole('link', { name: 'Sign in with GitHub' })).toBeNull();
+  });
+
+  test('shows who is signed in and signs out', () => {
+    const { getByText, getByRole, onSignOut } = renderShell({
+      account: { status: 'signed-in', login: 'ada', name: 'Ada Lovelace', avatarUrl: null },
+    });
+    expect(getByText('Ada Lovelace')).toBeInTheDocument();
+    fireEvent.click(getByRole('button', { name: 'Sign out' }));
+    expect(onSignOut).toHaveBeenCalledOnce();
   });
 
   test('trips no Solid diagnostic', async () => {
