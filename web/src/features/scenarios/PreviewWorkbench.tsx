@@ -3,6 +3,8 @@ import { For, Show } from 'solid-js';
 import { Button } from '../../ui/Button';
 import { Select, TextField } from '../../ui/Field';
 import { Tabs } from '../../ui/Tabs';
+import { AxesPanel } from '../axes/AxesPanel';
+import type { TypeSettingsState } from '../axes/type-settings';
 import type { FontEntry } from '../library/font-entry';
 import { styleOf } from './font-style';
 import { SCENARIOS, scenarioById } from './registry';
@@ -14,6 +16,8 @@ import './scenarios.css';
 export interface PreviewWorkbenchProps {
   /** Fonts to choose from. */
   fonts: readonly FontEntry[];
+  /** Axis and feature settings per font. */
+  typeSettings: TypeSettingsState;
   /** Requested font id; the first font when missing or unknown. */
   fontId: string | undefined;
   /** Requested scenario id; the first scenario when missing or unknown. */
@@ -39,6 +43,7 @@ export interface PreviewWorkbenchProps {
 export function PreviewWorkbench(props: PreviewWorkbenchProps) {
   const font = () => props.fonts.find((entry) => entry.id === props.fontId) ?? props.fonts[0];
   const scenario = () => scenarioById(props.scenarioId);
+  const settingsOf = (entry: FontEntry) => props.typeSettings.of(entry.id, entry.info);
 
   return (
     <Show
@@ -90,31 +95,56 @@ export function PreviewWorkbench(props: PreviewWorkbenchProps) {
               Reset text
             </Button>
           </div>
-          <Tabs
-            value={scenario().id}
-            label="Scenario"
-            onChange={(id) => {
-              props.onScenarioChange(id);
-            }}
-          >
-            <Tabs.List>
-              <For each={SCENARIOS}>
-                {(entry) => <Tabs.Tab value={entry.id}>{entry.label}</Tabs.Tab>}
-              </For>
-            </Tabs.List>
-            <For each={SCENARIOS}>
-              {(entry) => (
-                <Tabs.Panel value={entry.id} class="workbench__panel">
-                  <p class="muted workbench__description">{entry.description}</p>
-                  <Stage
-                    scenario={entry}
-                    fonts={{ heading: styleOf(current()), body: styleOf(current()) }}
-                    text={props.text}
-                  />
-                </Tabs.Panel>
-              )}
-            </For>
-          </Tabs>
+          <div class="workbench__body">
+            <div class="workbench__main">
+              <Tabs
+                value={scenario().id}
+                label="Scenario"
+                onChange={(id) => {
+                  props.onScenarioChange(id);
+                }}
+              >
+                <Tabs.List>
+                  <For each={SCENARIOS}>
+                    {(entry) => <Tabs.Tab value={entry.id}>{entry.label}</Tabs.Tab>}
+                  </For>
+                </Tabs.List>
+                <For each={SCENARIOS}>
+                  {(entry) => (
+                    <Tabs.Panel value={entry.id} class="workbench__panel">
+                      <p class="muted workbench__description">{entry.description}</p>
+                      <Stage
+                        scenario={entry}
+                        fonts={{
+                          heading: styleOf(current(), settingsOf(current())),
+                          body: styleOf(current(), settingsOf(current())),
+                        }}
+                        text={props.text}
+                      />
+                    </Tabs.Panel>
+                  )}
+                </For>
+              </Tabs>
+            </div>
+            <aside class="workbench__aside" aria-label="Type settings">
+              <AxesPanel
+                info={current().info}
+                settings={settingsOf(current())}
+                onAxis={(tag, value) => {
+                  props.typeSettings.setAxis(current().id, current().info, tag, value);
+                }}
+                onInstance={(instance) => {
+                  props.typeSettings.applyInstance(current().id, current().info, instance);
+                }}
+                onFeature={(tag, on) => {
+                  props.typeSettings.setFeature(current().id, current().info, tag, on);
+                }}
+                onReset={() => {
+                  props.typeSettings.reset(current().id);
+                }}
+              />
+            </aside>
+          </div>
         </div>
       )}
     </Show>

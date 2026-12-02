@@ -1,0 +1,63 @@
+/*
+ * Axes, instances and features panel. Semantic tokens only.
+ */
+
+.axes-panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.axes-panel__group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.axes-panel__title {
+  margin: 0;
+  font: var(--type-eyebrow);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.axes-panel__note {
+  margin: 0;
+  font: var(--type-body-sm);
+}
+
+.axis {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.axis__head {
+  display: flex;
+  justify-content: space-between;
+  font: var(--type-label);
+}
+
+.axis__value {
+  font: var(--type-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.axis__slider {
+  width: 100%;
+  min-height: var(--target-min);
+  accent-color: var(--primary);
+}
+
+.axis__slider:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+.axis__range {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-tertiary);
+  font: var(--type-mono);
+  font-size: var(--text-xs);
+}

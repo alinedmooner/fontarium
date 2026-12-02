@@ -295,6 +295,33 @@
   margin-top: var(--space-10);
 }
 
+.workbench__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: start;
+  gap: var(--space-8);
+}
+
+.workbench__aside {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--space-6));
+  padding: var(--space-6);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+@media (max-width: 1024px) {
+  .workbench__body {
+    grid-template-columns: 1fr;
+  }
+
+  .workbench__aside {
+    position: static;
+    order: -1;
+  }
+}
+
 @media (max-width: 640px) {
   .workbench__controls {
     grid-template-columns: 1fr;
