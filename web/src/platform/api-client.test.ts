@@ -75,6 +75,35 @@ describe('createFetchApiClient', () => {
     expect(fetcher.mock.calls[1]![1]?.method).toBe('POST');
   });
 
+  test('manages collections with the right methods and paths', async () => {
+    const fetcher = vi.fn<typeof fetch>((_url, init) =>
+      init?.method === 'DELETE' || init?.method === 'PUT'
+        ? Promise.resolve(new Response(null, { status: 204 }))
+        : respond(200, init?.method === undefined ? [] : { id: 'c1', name: 'A', fontIds: [] }),
+    );
+    const api = createFetchApiClient(fetcher);
+    await api.listCollections();
+    await api.listFonts();
+    await api.createCollection('A');
+    await api.renameCollection('c1', 'B');
+    await api.addToCollection('c1', 'f1');
+    await api.removeFromCollection('c1', 'f1');
+    await api.deleteCollection('c1');
+    const calls = fetcher.mock.calls.map(
+      ([url, init]) => `${init?.method ?? 'GET'} ${String(url)}`,
+    );
+    expect(calls).toEqual([
+      'GET /api/collections',
+      'GET /api/fonts',
+      'POST /api/collections',
+      'PATCH /api/collections/c1',
+      'PUT /api/collections/c1/fonts/f1',
+      'DELETE /api/collections/c1/fonts/f1',
+      'DELETE /api/collections/c1',
+    ]);
+    expect(fetcher.mock.calls[2]![1]?.body).toBe(JSON.stringify({ name: 'A' }));
+  });
+
   test('reports an unreachable server plainly', async () => {
     const api = createFetchApiClient(() => Promise.reject(new TypeError('Failed to fetch')));
     await expect(api.getShare('s')).rejects.toMatchObject({
