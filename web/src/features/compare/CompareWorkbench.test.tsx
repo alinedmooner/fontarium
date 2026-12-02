@@ -39,6 +39,14 @@ function renderCompare(overrides: Partial<CompareWorkbenchProps> = {}) {
 }
 
 describe('<CompareWorkbench />', () => {
+  test('offers an image of the stage when exporting is available', () => {
+    const onExportImage = vi.fn(() => Promise.resolve());
+    const { getAllByRole } = renderCompare({ onExportImage });
+    const [button] = getAllByRole('button', { name: 'Export image' });
+    fireEvent.click(button!);
+    expect(onExportImage).toHaveBeenCalledWith(expect.any(HTMLElement));
+  });
+
   test('shows one labelled preview per chosen font, with the same text', () => {
     const { getByRole, getAllByText } = renderCompare();
     expect(getByRole('region', { name: 'Alpha Regular · Hero' })).toBeInTheDocument();

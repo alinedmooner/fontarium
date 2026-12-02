@@ -37,6 +37,14 @@ function renderPairings(overrides: Partial<PairingsWorkbenchProps> = {}) {
 }
 
 describe('<PairingsWorkbench />', () => {
+  test('offers an image of the stage when exporting is available', () => {
+    const onExportImage = vi.fn(() => Promise.resolve());
+    const { getAllByRole } = renderPairings({ onExportImage });
+    const [button] = getAllByRole('button', { name: 'Export image' });
+    fireEvent.click(button!);
+    expect(onExportImage).toHaveBeenCalledWith(expect.any(HTMLElement));
+  });
+
   test('sets headings, body and accent in their own fonts', () => {
     const { getByRole } = renderPairings({
       pairing: { heading: alpha.id, body: beta.id, accent: gamma.id },
