@@ -8,6 +8,7 @@ use crate::Config;
 use crate::auth::{FakeProvider, GitHubProvider, OAuthProvider};
 use crate::blobs::{BlobStore, DiskBlobStore};
 use crate::collections::CollectionRepo;
+use crate::licensing::{DefaultLicensePolicy, LicensePolicy};
 use crate::repo::{FontRepo, ShareRepo};
 
 /// What every handler can reach: the database and the configuration.
@@ -58,6 +59,11 @@ impl AppState {
     /// The fonts repository.
     pub fn fonts(&self) -> FontRepo {
         FontRepo::new(self.inner.db.clone())
+    }
+
+    /// The publish policy.
+    pub fn license_policy(&self) -> &dyn LicensePolicy {
+        &DefaultLicensePolicy
     }
 
     /// The collections repository.

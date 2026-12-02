@@ -32,6 +32,12 @@ pub fn api() -> Router<AppState> {
         )
         .route("/fonts/{id}", get(fonts::get).delete(fonts::delete))
         .route("/fonts/{id}/download", get(fonts::download))
+        .route("/fonts/{id}/publish", axum::routing::post(fonts::publish))
+        .route(
+            "/fonts/{id}/unpublish",
+            axum::routing::post(fonts::unpublish),
+        )
+        .route("/public/fonts", get(fonts::gallery))
         .route(
             "/collections",
             get(collections::list).post(collections::create),
