@@ -38,7 +38,10 @@ fn reads_sign_in_settings() {
     .unwrap();
     let github = config.github.unwrap();
     assert_eq!(github.client_id, "id");
-    assert_eq!(github.redirect_url, "https://fontarium.test/auth/github/callback");
+    assert_eq!(
+        github.redirect_url,
+        "https://fontarium.test/auth/github/callback"
+    );
     assert!(config.dev_login);
     assert!(config.secure_cookies);
 }

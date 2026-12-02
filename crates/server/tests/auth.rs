@@ -56,7 +56,10 @@ async fn the_callback_checks_the_state_it_was_sent() {
 async fn signing_out_ends_the_session() {
     let app = common::spawn().await;
     common::sign_in(&app.server).await;
-    app.server.post("/auth/logout").await.assert_status(StatusCode::NO_CONTENT);
+    app.server
+        .post("/auth/logout")
+        .await
+        .assert_status(StatusCode::NO_CONTENT);
     let me: Value = app.server.get("/api/me").await.json();
     assert_eq!(me["user"], Value::Null);
 }
@@ -106,7 +109,10 @@ async fn sign_in_can_be_unavailable() {
         .assert_json(&json!({ "user": null, "signInAvailable": false }));
     let response = app.server.get("/auth/github/login").await;
     response.assert_status(StatusCode::SERVICE_UNAVAILABLE);
-    assert_eq!(response.json::<Value>()["error"]["code"], "sign-in-unavailable");
+    assert_eq!(
+        response.json::<Value>()["error"]["code"],
+        "sign-in-unavailable"
+    );
 }
 
 #[tokio::test]

@@ -2246,7 +2246,6 @@ dependencies = [
  "font-meta",
  "font-pipeline",
  "oauth2",
- "reqwest",
  "serde",
  "serde_json",
  "sqlx",

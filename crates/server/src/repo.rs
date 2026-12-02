@@ -202,6 +202,32 @@ impl FontRepo {
         })
     }
 
+    /// Moves everything an anonymous browser owns to an account: fonts the
+    /// account does not have yet, and shares. Fonts the account already has
+    /// are dropped from the anonymous owner. One transaction.
+    pub async fn claim(&self, anonymous: &str, account: &str) -> sqlx::Result<()> {
+        let mut tx = self.db.begin().await?;
+        sqlx::query(
+            "UPDATE fonts SET owner = ? WHERE owner = ? \
+             AND sha256 NOT IN (SELECT sha256 FROM fonts WHERE owner = ?)",
+        )
+        .bind(account)
+        .bind(anonymous)
+        .bind(account)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query("DELETE FROM fonts WHERE owner = ?")
+            .bind(anonymous)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query("UPDATE shares SET owner = ? WHERE owner = ?")
+            .bind(account)
+            .bind(anonymous)
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await
+    }
+
     /// Whether a file is recorded.
     pub async fn file_exists(&self, hash: &ContentHash) -> sqlx::Result<bool> {
         let row: Option<(i64,)> = sqlx::query_as("SELECT 1 FROM font_files WHERE sha256 = ?")
