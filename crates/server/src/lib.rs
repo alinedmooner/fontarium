@@ -1,6 +1,7 @@
 //! The Fontarium server: one binary that serves the built web app and the
 //! JSON API, keeps metadata in SQLite and font files on disk by hash.
 
+pub mod blobs;
 mod config;
 pub mod db;
 mod error;

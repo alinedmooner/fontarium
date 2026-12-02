@@ -1,0 +1,21 @@
+[package]
+name = "font-pipeline"
+version = "0.1.0"
+description = "Turns an uploaded font into a safe, stored one: size limit, OpenType Sanitizer, metadata, WOFF2, content hash."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+font-meta.workspace = true
+fontsan.workspace = true
+hex.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+woofwoof.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
