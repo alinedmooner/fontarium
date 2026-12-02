@@ -77,6 +77,8 @@ describe('<AppShell />', () => {
       'href',
       '/auth/github/login',
     );
+    // A full page load: the server redirects to the provider.
+    expect(getByRole('link', { name: 'Sign in with GitHub' })).toHaveAttribute('rel', 'external');
   });
 
   test('hides sign-in when the server has none', () => {
