@@ -34,7 +34,7 @@ function renderWorkbench(overrides: Partial<PreviewWorkbenchProps> = {}) {
 describe('<PreviewWorkbench />', () => {
   test('previews the first font in the hero by default', () => {
     const { getByLabelText, getByRole } = renderWorkbench();
-    expect((getByLabelText('Font') as HTMLSelectElement).value).toBe(fonts[0]!.id);
+    expect(getByLabelText<HTMLSelectElement>('Font').value).toBe(fonts[0]!.id);
     expect(getByRole('tab', { name: 'Hero' })).toHaveAttribute('aria-selected', 'true');
     expect(
       getByRole('region', { name: 'Hero preview' }).style.getPropertyValue('--fx-body-family'),

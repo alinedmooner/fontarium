@@ -13,7 +13,7 @@ describe('<Select />', () => {
     const { getByLabelText } = render(() => (
       <Select label="Font" value="b" options={options} onChange={vi.fn()} />
     ));
-    const select = getByLabelText('Font') as HTMLSelectElement;
+    const select = getByLabelText<HTMLSelectElement>('Font');
     expect(select.tagName).toBe('SELECT');
     expect(select.value).toBe('b');
     expect(select.closest('.al-control')).toHaveClass('al-control--select');
@@ -35,7 +35,7 @@ describe('<TextField />', () => {
     const { getByLabelText } = render(() => (
       <TextField label="Headline" value="Hello" onInput={onInput} />
     ));
-    const input = getByLabelText('Headline') as HTMLInputElement;
+    const input = getByLabelText<HTMLInputElement>('Headline');
     expect(input.value).toBe('Hello');
     fireEvent.input(input, { target: { value: 'Hi' } });
     expect(onInput).toHaveBeenCalledWith('Hi');
