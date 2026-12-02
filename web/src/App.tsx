@@ -8,7 +8,7 @@ import './brand/brand.css';
 import './app/app.css';
 import { AppShell } from './app/AppShell';
 import { NAV_LINKS } from './app/navigation';
-import { createAccount } from './app/account';
+import { AccountContext, createAccount } from './app/account';
 import { createThemeController } from './app/theme';
 import { useApi } from './features/share/context';
 import { FontLibraryProvider } from './features/library/context';
@@ -37,7 +37,9 @@ function Shell(props: { children?: Element }) {
         void account.signOut();
       }}
     >
-      <FontLibraryProvider>{props.children}</FontLibraryProvider>
+      <AccountContext value={account}>
+        <FontLibraryProvider>{props.children}</FontLibraryProvider>
+      </AccountContext>
     </AppShell>
   );
 }

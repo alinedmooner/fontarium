@@ -90,7 +90,7 @@ describe('createFetchApiClient', () => {
     await api.removeFromCollection('c1', 'f1');
     await api.deleteCollection('c1');
     const calls = fetcher.mock.calls.map(
-      ([url, init]) => `${init?.method ?? 'GET'} ${String(url)}`,
+      ([url, init]) => `${init?.method ?? 'GET'} ${url as string}`,
     );
     expect(calls).toEqual([
       'GET /api/collections',

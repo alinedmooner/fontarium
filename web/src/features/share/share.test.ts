@@ -1,11 +1,13 @@
 import { describe, expect, test, vi } from 'vitest';
 
 import type { ApiClient } from '../../platform/api-client';
+import { createFakeApi } from '../../platform/fake-api';
 import { shareLink } from './share';
 
 function fakeApi(): ApiClient & { uploaded: string[] } {
   const uploaded: string[] = [];
   return {
+    ...createFakeApi(),
     uploaded,
     uploadFont: vi.fn((_bytes: ArrayBuffer, name: string) => {
       uploaded.push(name);
@@ -13,8 +15,6 @@ function fakeApi(): ApiClient & { uploaded: string[] } {
     }),
     createShare: vi.fn(() => Promise.resolve({ slug: 's1', url: '/p/s1' })),
     getShare: vi.fn(),
-    getMe: vi.fn(),
-    signOut: vi.fn(),
   };
 }
 
