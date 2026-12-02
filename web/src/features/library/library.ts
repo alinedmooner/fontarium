@@ -5,6 +5,7 @@ import type { FontLoader, LoadedFace } from '../../platform/font-loader';
 import { FontLoadError } from '../../platform/font-loader';
 import { FontParseError, type FontParser } from '../../platform/font-meta/parser';
 import { sha256Hex } from '../../platform/hash';
+import type { WorkspaceStore } from '../../platform/workspace-store';
 import { createFontEntry, faceDescriptors, type FontEntry } from './font-entry';
 
 /** A message about one file, shown above the library. */
@@ -17,6 +18,24 @@ export interface Notice {
   tone: 'neutral' | 'danger';
 }
 
+/**
+ * Version of the metadata stored with each font. Bump it when `FontInfo`
+ * changes shape: saved fonts with another version are read again on restore.
+ */
+export const META_VERSION = 1;
+
+/** A font as kept between visits: its entry, its bytes and the metadata version. */
+export interface StoredFont {
+  /** Content id; the record key. */
+  id: string;
+  /** The library entry, including metadata. */
+  entry: FontEntry;
+  /** The original file. */
+  bytes: ArrayBuffer;
+  /** {@link META_VERSION} when the entry was written. */
+  metaVersion: number;
+}
+
 /** Collaborators of the library, injected so tests can use fakes. */
 export interface FontLibraryDependencies {
   /** Reads metadata. */
@@ -27,6 +46,8 @@ export interface FontLibraryDependencies {
   hash?: (bytes: ArrayBuffer) => Promise<string>;
   /** Clock. Defaults to `Date.now`. */
   now?: () => number;
+  /** Keeps fonts between visits. Without it the library lives in memory. */
+  store?: WorkspaceStore<StoredFont>;
 }
 
 /** The library of fonts the user has dropped in this browser. */
@@ -37,6 +58,12 @@ export interface FontLibrary {
   readonly notices: readonly Notice[];
   /** Number of files still being read. */
   pending: Accessor<number>;
+  /** True until saved fonts have been restored. */
+  restoring: Accessor<boolean>;
+  /** Resolves once saved fonts have been restored. */
+  restored: Promise<void>;
+  /** Resolves once every pending write to the store has finished. */
+  settled: () => Promise<void>;
   /**
    * Reads, registers and lists files, one after another. Never rejects:
    * failures become notices.
@@ -74,7 +101,7 @@ function messageOf(error: unknown): string {
  * @returns The library.
  */
 export function createFontLibrary(dependencies: FontLibraryDependencies): FontLibrary {
-  const { parser, loader, hash = sha256Hex, now = Date.now } = dependencies;
+  const { parser, loader, store, hash = sha256Hex, now = Date.now } = dependencies;
   const [state, setState] = createStore<{ fonts: FontEntry[]; notices: Notice[] }>({
     fonts: [],
     notices: [],
@@ -83,11 +110,101 @@ export function createFontLibrary(dependencies: FontLibraryDependencies): FontLi
   const faces = new Map<string, LoadedFace>();
   const stored = new Map<string, ArrayBuffer>();
   const inFlight = new Set<string>();
+  const [restoring, setRestoring] = createSignal(store !== undefined);
+  const writes = new Set<Promise<unknown>>();
+
+  /**
+   * Tracks a store write so `settled()` can wait for it.
+   *
+   * @param write - The pending write.
+   * @returns The same promise.
+   */
+  const track = (write: Promise<unknown>) => {
+    writes.add(write);
+    void write.finally(() => writes.delete(write)).catch(() => undefined);
+    return write;
+  };
 
   const notify = (notice: Notice) => {
     setState((draft) => {
       draft.notices.push(notice);
     });
+  };
+
+  /**
+   * Registers a font with the document and lists it.
+   *
+   * @param entry - The library entry.
+   * @param bytes - The font file.
+   */
+  const admit = async (entry: FontEntry, bytes: ArrayBuffer) => {
+    const face = await loader.load(entry.cssFamily, bytes, faceDescriptors(entry.info));
+    faces.set(entry.id, face);
+    stored.set(entry.id, bytes);
+    setState((draft) => {
+      draft.fonts.push(entry);
+    });
+  };
+
+  /**
+   * Restores one saved font, re-reading metadata written by another version.
+   *
+   * @param record - The saved record.
+   */
+  const restoreOne = async (record: StoredFont) => {
+    let { entry } = record;
+    if (record.metaVersion !== META_VERSION) {
+      entry = createFontEntry({ ...entry, info: await parser.parse(record.bytes) });
+      await track(
+        store?.saveFont({ ...record, entry, metaVersion: META_VERSION }) ?? Promise.resolve(),
+      );
+    }
+    await admit(entry, record.bytes);
+  };
+
+  const restore = async () => {
+    // Leave the creating scope before any write.
+    await Promise.resolve();
+    try {
+      const records = (await store?.listFonts()) ?? [];
+      records.sort((a, b) => a.entry.addedAt - b.entry.addedAt);
+      for (const record of records) {
+        try {
+          await restoreOne(record);
+        } catch {
+          notify({
+            fileName: record.entry.fileName,
+            message: 'Could not restore this font. It was removed.',
+            tone: 'danger',
+          });
+          await track(store?.deleteFont(record.id) ?? Promise.resolve());
+        }
+      }
+    } catch {
+      // Storage unavailable (private mode, blocked): start empty.
+    } finally {
+      setRestoring(false);
+    }
+  };
+  const restored = restore();
+
+  /**
+   * Saves a newly added font; on failure keeps it for this session only.
+   *
+   * @param entry - The library entry.
+   * @param bytes - The font file.
+   */
+  const persist = async (entry: FontEntry, bytes: ArrayBuffer) => {
+    if (!store) return;
+    try {
+      await track(store.saveFont({ id: entry.id, entry, bytes, metaVersion: META_VERSION }));
+    } catch {
+      notify({
+        fileName: entry.fileName,
+        message: 'Added for this session only. The browser did not allow saving it.',
+        tone: 'neutral',
+      });
+    }
   };
 
   const addFile = async (file: File) => {
@@ -108,12 +225,8 @@ export function createFontLibrary(dependencies: FontLibraryDependencies): FontLi
           info,
           addedAt: now(),
         });
-        const face = await loader.load(entry.cssFamily, bytes, faceDescriptors(info));
-        faces.set(id, face);
-        stored.set(id, bytes);
-        setState((draft) => {
-          draft.fonts.push(entry);
-        });
+        await admit(entry, bytes);
+        await persist(entry, bytes);
       } finally {
         inFlight.delete(id);
       }
@@ -130,8 +243,14 @@ export function createFontLibrary(dependencies: FontLibraryDependencies): FontLi
       return state.notices;
     },
     pending,
+    restoring,
+    restored,
+    settled: async () => {
+      await Promise.allSettled([...writes]);
+    },
     async add(files) {
       setPending((count) => count + files.length);
+      await restored;
       for (const file of files) {
         await addFile(file);
         setPending((count) => count - 1);
@@ -141,6 +260,7 @@ export function createFontLibrary(dependencies: FontLibraryDependencies): FontLi
       faces.get(id)?.release();
       faces.delete(id);
       stored.delete(id);
+      if (store) void track(store.deleteFont(id)).catch(() => undefined);
       setState((draft) => {
         const index = draft.fonts.findIndex((font) => font.id === id);
         if (index >= 0) draft.fonts.splice(index, 1);

@@ -4,10 +4,11 @@ import { Show } from 'solid-js';
 
 import { useFontLibrary } from '../../features/library/context';
 import { FontDetails } from '../../features/library/FontDetails';
+import { Loader } from '../../ui/Loader';
 
 /**
- * Font details page. Fonts live in memory, so an unknown id (or a reload
- * before persistence lands) shows a way back to the library.
+ * Font details page. Waits for the library to restore, then shows the font
+ * or, for an unknown id, a way back to the library.
  *
  * @param props - Route props with the font id.
  */
@@ -19,13 +20,13 @@ export default function FontPage(props: RouteProps<'/fonts/:id'>) {
       <Show
         when={font()}
         fallback={
-          <>
+          <Show when={!library.restoring()} fallback={<Loader label="Restoring your library" />}>
             <Title>Font not found · Fontarium</Title>
             <h1>Font not found.</h1>
             <p>
               It is not in this browser's library. <a href="/">Back to the library</a>
             </p>
-          </>
+          </Show>
         }
       >
         {(entry) => (
